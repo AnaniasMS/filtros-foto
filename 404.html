@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Filtros na Foto</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  #stage{position:fixed;inset:0;background:#000}
+  #view{width:100%;height:100%;display:block;object-fit:cover;touch-action:none}
+  .topbar{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
+    padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;z-index:5;pointer-events:none}
+  .topbar .title{font-weight:800;font-size:18px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+  .topbar .btns{display:flex;gap:10px;pointer-events:auto}
+  .roundbtn{width:48px;height:48px;border-radius:50%;border:0;background:rgba(20,20,20,.55);color:#fff;
+    font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px)}
+  .roundbtn:active{background:rgba(255,255,255,.35)}
+  #status{position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;transform:translateX(-50%);
+    background:rgba(0,0,0,.55);padding:6px 14px;border-radius:999px;font-size:13px;z-index:5;white-space:nowrap;
+    max-width:92vw;overflow:hidden;text-overflow:ellipsis;display:none}
+  #manualBox{position:fixed;left:12px;right:12px;bottom:238px;z-index:6;background:rgba(15,15,15,.78);
+    border-radius:16px;padding:10px 14px;display:none;backdrop-filter:blur(6px)}
+  #manualBox p{margin:0 0 8px;font-size:13px;line-height:1.35}
+  #manualBox label{font-size:12px;display:flex;align-items:center;gap:10px;margin-top:6px}
+  #manualBox input[type=range]{flex:1;height:28px}
+  .bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px);
+    background:linear-gradient(transparent,rgba(0,0,0,.72) 38%)}
+  .row{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;scrollbar-width:none}
+  .row::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:2px solid rgba(255,255,255,.35);background:rgba(20,20,20,.55);color:#fff;
+    border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  .chip.sel{border-color:#ffd400;background:rgba(255,212,0,.22)}
+  .filterbtn{flex:0 0 auto;width:68px;border:0;background:transparent;color:#fff;cursor:pointer;padding:2px 0;
+    display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600}
+  .filterbtn .ico{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.16);
+    border:3px solid transparent;display:flex;align-items:center;justify-content:center;font-size:27px}
+  .filterbtn.sel .ico{border-color:#ffd400;background:rgba(255,212,0,.25)}
+  .controls{display:flex;align-items:center;justify-content:space-between;padding:6px 22px 4px}
+  #thumb{width:52px;height:52px;border-radius:12px;object-fit:cover;border:2px solid rgba(255,255,255,.6);
+    background:rgba(255,255,255,.12);display:none}
+  .sidebtn{width:52px;height:52px;border-radius:50%;border:0;background:rgba(20,20,20,.55);color:#fff;
+    font-size:23px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  #shoot{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:transparent;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;padding:0}
+  #shoot span{width:60px;height:60px;border-radius:50%;background:#fff;display:block;transition:transform .08s}
+  #shoot:active span{transform:scale(.86);background:#ffd400}
+  #start{position:fixed;inset:0;z-index:10;background:radial-gradient(120% 90% at 50% 0%,#3a2b00,#111 62%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
+  #start .big{font-size:74px;line-height:1}
+  #start h1{margin:14px 0 6px;font-size:30px}
+  #start p{margin:0 0 26px;color:#ddd;font-size:15px;line-height:1.5;max-width:340px}
+  .bigbtn{width:min(340px,88vw);padding:16px;border:0;border-radius:999px;font-size:17px;font-weight:800;
+    cursor:pointer;margin:6px 0}
+  #openCam{background:#ffd400;color:#111}
+  #openGal{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.4)}
+  #installBtn{display:none;background:transparent;color:#ffd400;border:2px solid #ffd400}
+  #start small{color:#aaa;margin-top:16px;font-size:12.5px;line-height:1.45;max-width:340px}
+  #toast{position:fixed;left:50%;bottom:250px;transform:translateX(-50%);background:rgba(0,0,0,.8);
+    padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="view" width="720" height="1280"></canvas></div>
+
+<div class="topbar">
+  <div class="title">📸 Filtros na Foto</div>
+  <div class="btns">
+    <button class="roundbtn" id="galBtn" title="Foto da galeria">🖼️</button>
+    <button class="roundbtn" id="flipBtn" title="Trocar câmera">🔄</button>
+  </div>
+</div>
+<div id="status"></div>
+
+<div id="manualBox">
+  <p>⚠️ Não consegui detectar o rosto automaticamente. Arraste o filtro com o dedo até o rosto e ajuste o tamanho:</p>
+  <label>Tamanho <input type="range" id="manualSize" min="18" max="90" value="42"></label>
+  <label>Girar <input type="range" id="manualRot" min="-40" max="40" value="0"></label>
+</div>
+
+<div class="bottom">
+  <div class="row" id="colorRow"></div>
+  <div class="row" id="filterRow"></div>
+  <div class="controls">
+    <img id="thumb" alt="Última foto">
+    <button class="sidebtn" id="shareBtn" title="Compartilhar última foto" style="display:none">↗️</button>
+    <button id="shoot" title="Tirar foto"><span></span></button>
+    <button class="sidebtn" id="dlBtn" title="Baixar última foto" style="display:none">⬇️</button>
+    <div style="width:52px" id="spacer"></div>
+  </div>
+</div>
+
+<div id="start">
+  <div class="big">🕶️</div>
+  <h1>Filtros na Foto</h1>
+  <p>Enquadre o rosto e o filtro aparece <b>na pessoa</b>, acompanhando o movimento: óculos, chapéu, coroa, orelhas, bigode e mais. Depois é só tirar a foto!</p>
+  <button class="bigbtn" id="openCam">📷 Abrir a câmera</button>
+  <button class="bigbtn" id="openGal">🖼️ Usar foto da galeria</button>
+  <button class="bigbtn" id="installBtn">📲 Instalar o aplicativo</button>
+  <small>A câmera só abre com a sua permissão e nada sai do seu aparelho: as fotos ficam salvas só na sua galeria.</small>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="fileInput" accept="image/*" hidden>
+<video id="video" playsinline muted hidden></video>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas = $("view"), ctx = canvas.getContext("2d");
+const video = $("video");
+
+const FACE_FILTERS = [
+  ["nenhum","🚫","Sem filtro"],["oculos-sol","🕶️","Óculos de sol"],["oculos-grau","👓","Óculos"],
+  ["bone","🧢","Boné"],["chapeu","🎩","Chapéu"],["coroa","👑","Coroa"],
+  ["gato","🐱","Gato"],["cachorro","🐶","Cachorro"],["bigode","🥸","Bigode"],
+  ["barba","🧔","Barba"],["palhaco","🤡","Palhaço"],["flores","🌸","Flores"],
+  ["aureola","😇","Auréola"],["heroi","🦸","Herói"]
+];
+const COLOR_FILTERS = [
+  ["normal","Normal","none"],["pb","Preto e branco","grayscale(1) contrast(1.05)"],
+  ["sepia","Sépia","sepia(.75) contrast(1.02)"],["quente","Quente","sepia(.35) saturate(1.35) hue-rotate(-8deg) brightness(1.05)"],
+  ["frio","Frio","saturate(1.1) hue-rotate(18deg) brightness(1.03) contrast(1.03)"],
+  ["vibrante","Vibrante","saturate(1.7) contrast(1.12)"]
+];
+let faceFilter = "oculos-sol", colorFilter = "normal";
+let mode = "idle";            // idle | camera | photo
+let facing = "user", stream = null;
+let photoImg = null;
+let landmarks = null;         // pontos normalizados (0..1) do último rosto
+let smooth = null;            // pontos suavizados
+let lastFaceAt = 0;
+let manual = false;
+let manualPos = {x:.5, y:.42, size:.42, rot:0};
+let lastBlob = null, lastUrl = null;
+
+// ---------- interface: carrosséis ----------
+function buildRows(){
+  const fr = $("filterRow");
+  FACE_FILTERS.forEach(([id,ico,label])=>{
+    const b=document.createElement("button");
+    b.className="filterbtn"+(id===faceFilter?" sel":""); b.dataset.id=id;
+    b.innerHTML=`<span class="ico">${ico}</span>${label}`;
+    b.onclick=()=>{ faceFilter=id;
+      fr.querySelectorAll(".filterbtn").forEach(x=>x.classList.toggle("sel",x.dataset.id===id)); };
+    fr.appendChild(b);
+  });
+  const cr = $("colorRow");
+  COLOR_FILTERS.forEach(([id,label])=>{
+    const b=document.createElement("button");
+    b.className="chip"+(id===colorFilter?" sel":""); b.dataset.id=id; b.textContent=label;
+    b.onclick=()=>{ colorFilter=id;
+      cr.querySelectorAll(".chip").forEach(x=>x.classList.toggle("sel",x.dataset.id===id)); };
+    cr.appendChild(b);
+  });
+}
+buildRows();
+
+let toastTimer=null;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.style.display="block";
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.style.display="none",2600);
+}
+function status(msg){
+  const s=$("status");
+  if(!msg){ s.style.display="none"; return; }
+  s.textContent=msg; s.style.display="block";
+}
+
+// ---------- detecção de rosto (MediaPipe Face Mesh) ----------
+let faceMesh=null, meshReady=false, meshBusy=false, meshFailed=false;
+function initMesh(){
+  if(typeof FaceMesh==="undefined"){ meshFailed=true; return; }
+  try{
+    faceMesh = new FaceMesh({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${f}`});
+    faceMesh.setOptions({maxNumFaces:1, refineLandmarks:true,
+      minDetectionConfidence:.5, minTrackingConfidence:.5});
+    faceMesh.onResults(res=>{
+      meshBusy=false; meshReady=true;
+      if(res.multiFaceLandmarks && res.multiFaceLandmarks.length){
+        landmarks = res.multiFaceLandmarks[0];
+        lastFaceAt = performance.now();
+        if(manual && mode==="camera") setManual(false);
+      }
+    });
+    // aquece o modelo com um quadro vazio para baixar os arquivos
+    const c=document.createElement("canvas"); c.width=c.height=64;
+    faceMesh.send({image:c}).catch(()=>{ meshFailed=true; });
+  }catch(e){ meshFailed=true; }
+}
+initMesh();
+setTimeout(()=>{ if(!meshReady && mode!=="idle") maybeManual(); }, 9000);
+
+function maybeManual(){
+  if(faceFilter!=="nenhum" && !landmarks) setManual(true);
+}
+function setManual(on){
+  manual=on;
+  $("manualBox").style.display = on ? "block" : "none";
+  if(on) status("Arraste o filtro até o rosto 👆");
+  else if(mode==="camera") status("");
+}
+$("manualSize").oninput=e=>manualPos.size=e.target.value/100;
+$("manualRot").oninput=e=>manualPos.rot=e.target.value*Math.PI/180;
+
+// arrastar o filtro no modo manual
+let dragging=false;
+canvas.addEventListener("pointerdown",e=>{ if(manual){dragging=true;moveManual(e);} });
+canvas.addEventListener("pointermove",e=>{ if(dragging) moveManual(e); });
+addEventListener("pointerup",()=>dragging=false);
+function moveManual(e){
+  const r=canvas.getBoundingClientRect();
+  manualPos.x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+  manualPos.y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+}
+
+// ---------- câmera ----------
+async function openCamera(){
+  stopStream();
+  status("Abrindo a câmera…");
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:facing, width:{ideal:1280}, height:{ideal:720}}, audio:false});
+  }catch(e){
+    status("");
+    toast("Sem permissão de câmera 😕 Use uma foto da galeria 🖼️");
+    $("start").style.display="flex";
+    return;
+  }
+  video.srcObject=stream;
+  await video.play().catch(()=>{});
+  mode="camera"; photoImg=null; landmarks=null; smooth=null;
+  $("start").style.display="none";
+  status("Procurando o rosto… 👀");
+  setTimeout(()=>{ if(mode==="camera" && !landmarks) maybeManual(); }, 6000);
+}
+function stopStream(){
+  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+}
+$("openCam").onclick=openCamera;
+$("flipBtn").onclick=()=>{
+  if(mode!=="camera"){ openCamera(); return; }
+  facing = facing==="user" ? "environment" : "user";
+  openCamera();
+};
+
+// ---------- foto da galeria ----------
+$("openGal").onclick=()=>$("fileInput").click();
+$("galBtn").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=e=>{
+  const f=e.target.files[0]; e.target.value="";
+  if(!f) return;
+  const img=new Image();
+  img.onload=async ()=>{
+    stopStream(); mode="photo"; photoImg=img; landmarks=null; smooth=null;
+    $("start").style.display="none";
+    status("Procurando o rosto na foto… 👀");
+    if(faceMesh && !meshFailed){
+      try{ await faceMesh.send({image:img}); }catch(err){ meshFailed=true; }
+    }
+    if(landmarks){ status("Rosto encontrado! Escolha o filtro 😎"); setManual(false); }
+    else { status(""); setManual(true); }
+    setTimeout(()=>status(""),3500);
+  };
+  img.onerror=()=>toast("Não consegui abrir essa foto 😕");
+  img.src=URL.createObjectURL(f);
+};
+
+// ---------- desenho ----------
+function colorCss(){ return COLOR_FILTERS.find(c=>c[0]===colorFilter)[2]; }
+
+function facePoints(W,H){
+  // devolve pontos em pixels do canvas, ou null
+  if(manual || !landmarks){
+    if(faceFilter==="nenhum") return null;
+    const cx=manualPos.x*W, cy=manualPos.y*H, u=manualPos.size*W, a=manualPos.rot;
+    const P=(dx,dy)=>({x:cx+(dx*Math.cos(a)-dy*Math.sin(a))*u,
+                       y:cy+(dx*Math.sin(a)+dy*Math.cos(a))*u});
+    return {eyeL:P(-.19,0),eyeR:P(.19,0),nose:P(0,.27),mouth:P(0,.55),
+      mouthL:P(-.17,.55),mouthR:P(.17,.55),chin:P(0,.95),top:P(0,-.72),
+      cheekL:P(-.5,.3),cheekR:P(.5,.3),browL:P(-.19,-.16),browR:P(.19,-.16),u,angle:a,manual:true};
+  }
+  const mirror = (mode==="camera" && facing==="user");
+  const src = smooth || landmarks;
+  const P=i=>{ const p=src[i]; return {x:(mirror?1-p.x:p.x)*W, y:p.y*H}; };
+  const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  const eyeL=mid(P(33),P(133)), eyeR=mid(P(362),P(263));
+  const cheekL=P(234), cheekR=P(454);
+  const u=Math.hypot(cheekR.x-cheekL.x,cheekR.y-cheekL.y);
+  const angle=Math.atan2(eyeR.y-eyeL.y,eyeR.x-eyeL.x);
+  return {eyeL,eyeR,nose:P(1),mouth:mid(P(13),P(14)),mouthL:P(61),mouthR:P(291),
+    chin:P(152),top:P(10),cheekL,cheekR,browL:P(105),browR:P(334),u,angle};
+}
+
+function drawFilter(c,fp){
+  if(!fp || faceFilter==="nenhum") return;
+  const u=fp.u, cx=(fp.eyeL.x+fp.eyeR.x)/2, cy=(fp.eyeL.y+fp.eyeR.y)/2;
+  c.save(); c.translate(cx,cy); c.rotate(fp.angle);
+  // coordenadas locais: origem entre os olhos, unidade = largura do rosto
+  const L=p=>{ const dx=p.x-cx, dy=p.y-cy, a=-fp.angle;
+    return {x:(dx*Math.cos(a)-dy*Math.sin(a))/u, y:(dx*Math.sin(a)+dy*Math.cos(a))/u}; };
+  const eL=L(fp.eyeL),eR=L(fp.eyeR),nose=L(fp.nose),mouth=L(fp.mouth),
+        chin=L(fp.chin),top=L(fp.top);
+  const X=v=>v*u, Y=v=>v*u;
+  c.lineJoin="round"; c.lineCap="round";
+  const ellipse=(x,y,rx,ry,fill,stroke,lw)=>{
+    c.beginPath(); c.ellipse(X(x),Y(y),X(rx),Y(ry),0,0,Math.PI*2);
+    if(fill){c.fillStyle=fill;c.fill();}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=X(lw||.03);c.stroke();}
+  };
+  const roundRect=(x,y,w,h,r,fill,stroke,lw)=>{
+    c.beginPath(); c.roundRect(X(x),Y(y),X(w),Y(h),X(r));
+    if(fill){c.fillStyle=fill;c.fill();}
+    if(stroke){c.strokeStyle=stroke;c.lineWidth=X(lw||.03);c.stroke();}
+  };
+
+  switch(faceFilter){
+    case "oculos-sol": case "oculos-grau": {
+      const sol = faceFilter==="oculos-sol";
+      const lens = sol ? "rgba(10,10,14,.92)" : "rgba(180,220,255,.18)";
+      const frame = sol ? "#111" : "#5b3a1e";
+      [eL,eR].forEach(e=>roundRect(e.x-.21,e.y-.14,.42,.30,.10,lens,frame,.045));
+      c.beginPath(); c.moveTo(X(eL.x+.21),Y(eL.y-.04));
+      c.quadraticCurveTo(0,Y(-.14),X(eR.x-.21),Y(eR.y-.04));
+      c.strokeStyle=frame; c.lineWidth=X(.045); c.stroke();
+      c.beginPath();
+      c.moveTo(X(eL.x-.21),Y(eL.y-.06)); c.lineTo(X(-.56),Y(-.10));
+      c.moveTo(X(eR.x+.21),Y(eR.y-.06)); c.lineTo(X(.56),Y(-.10));
+      c.stroke();
+      if(sol){ c.fillStyle="rgba(255,255,255,.35)";
+        [eL,eR].forEach(e=>{ c.save(); c.translate(X(e.x-.07),Y(e.y));
+          c.rotate(-.5); c.fillRect(X(-.035),Y(-.11),X(.07),Y(.22)); c.restore(); }); }
+      break; }
+    case "bone": {
+      const y=top.y+.06;
+      c.beginPath(); c.arc(0,Y(y),X(.54),Math.PI,0); c.closePath();
+      c.fillStyle="#1565c0"; c.fill();
+      c.beginPath(); c.ellipse(0,Y(y+.02),X(.72),X(.13),0,0,Math.PI);
+      c.fillStyle="#0d47a1"; c.fill();
+      ellipse(0,y-.54,.07,.05,"#0d47a1");
+      c.fillStyle="#fff"; c.font=`800 ${X(.17)}px system-ui`;
+      c.textAlign="center"; c.fillText("★",0,Y(y-.16));
+      break; }
+    case "chapeu": {
+      const y=top.y+.10;
+      ellipse(0,y,.78,.14,"#212121");
+      roundRect(-.40,y-.62,.80,.64,.05,"#212121");
+      roundRect(-.40,y-.20,.80,.18,.02,"#c62828");
+      break; }
+    case "coroa": {
+      const y=top.y-.02, w=.46, h=.42;
+      c.beginPath();
+      c.moveTo(X(-w),Y(y)); c.lineTo(X(-w),Y(y-h*.72)); c.lineTo(X(-w*.45),Y(y-h*.34));
+      c.lineTo(0,Y(y-h)); c.lineTo(X(w*.45),Y(y-h*.34)); c.lineTo(X(w),Y(y-h*.72));
+      c.lineTo(X(w),Y(y)); c.closePath();
+      c.fillStyle="#ffc107"; c.fill(); c.strokeStyle="#ff8f00"; c.lineWidth=X(.03); c.stroke();
+      [[-w,y-h*.78],[0,y-h-0.05],[w,y-h*.78]].forEach(p=>ellipse(p[0],p[1],.055,.055,"#ffc107","#ff8f00",.02));
+      ellipse(-.22,y-.13,.05,.07,"#e53935"); ellipse(0,y-.15,.06,.08,"#1e88e5");
+      ellipse(.22,y-.13,.05,.07,"#43a047");
+      break; }
+    case "gato": case "cachorro": {
+      const gato = faceFilter==="gato", y=top.y+.16;
+      [-1,1].forEach(s=>{
+        if(gato){
+          c.beginPath();
+          c.moveTo(X(s*.48),Y(y)); c.lineTo(X(s*.52),Y(y-.48)); c.lineTo(X(s*.10),Y(y-.20));
+          c.closePath(); c.fillStyle="#424242"; c.fill();
+          c.beginPath();
+          c.moveTo(X(s*.42),Y(y-.06)); c.lineTo(X(s*.45),Y(y-.36)); c.lineTo(X(s*.20),Y(y-.17));
+          c.closePath(); c.fillStyle="#f8bbd0"; c.fill();
+        }else{
+          c.save(); c.translate(X(s*.50),Y(y-.08)); c.rotate(s*.35);
+          c.beginPath(); c.ellipse(0,Y(.16),X(.15),X(.34),0,0,Math.PI*2);
+          c.fillStyle="#6d4c41"; c.fill();
+          c.beginPath(); c.ellipse(0,Y(.18),X(.08),X(.24),0,0,Math.PI*2);
+          c.fillStyle="#8d6e63"; c.fill(); c.restore();
+        }
+      });
+      if(gato){ // narizinho e bigodes
+        ellipse(nose.x,nose.y+.05,.055,.04,"#ec407a");
+        c.strokeStyle="rgba(255,255,255,.9)"; c.lineWidth=X(.016);
+        [-1,1].forEach(s=>{ for(let i=-1;i<=1;i++){
+          c.beginPath(); c.moveTo(X(s*.10),Y(nose.y+.10+i*.035));
+          c.lineTo(X(s*.55),Y(nose.y+.04+i*.09)); c.stroke(); }});
+      }else{ // focinho
+        ellipse(0,mouth.y+.02,.20,.15,"#d7ccc8");
+        ellipse(0,mouth.y-.09,.085,.06,"#212121");
+        c.beginPath(); c.moveTo(0,Y(mouth.y-.03)); c.lineTo(0,Y(mouth.y+.05));
+        c.strokeStyle="#5d4037"; c.lineWidth=X(.025); c.stroke();
+      }
+      break; }
+    case "bigode": {
+      const y=mouth.y-.10;
+      [-1,1].forEach(s=>{
+        c.beginPath();
+        c.moveTo(0,Y(y));
+        c.bezierCurveTo(X(s*.16),Y(y-.10),X(s*.34),Y(y-.06),X(s*.42),Y(y+.10));
+        c.bezierCurveTo(X(s*.30),Y(y+.05),X(s*.14),Y(y+.09),0,Y(y+.06));
+        c.closePath(); c.fillStyle="#3e2723"; c.fill();
+      });
+      break; }
+    case "barba": {
+      c.beginPath();
+      c.moveTo(X(-.50),Y(.18));
+      c.bezierCurveTo(X(-.52),Y(chin.y+.28),X(-.24),Y(chin.y+.42),0,Y(chin.y+.42));
+      c.bezierCurveTo(X(.24),Y(chin.y+.42),X(.52),Y(chin.y+.28),X(.50),Y(.18));
+      c.bezierCurveTo(X(.34),Y(mouth.y+.16),X(.18),Y(mouth.y+.10),0,Y(mouth.y+.10));
+      c.bezierCurveTo(X(-.18),Y(mouth.y+.10),X(-.34),Y(mouth.y+.16),X(-.50),Y(.18));
+      c.closePath(); c.fillStyle="rgba(62,39,35,.94)"; c.fill();
+      // bigode por cima
+      const y=mouth.y-.09;
+      [-1,1].forEach(s=>{ c.beginPath(); c.moveTo(0,Y(y));
+        c.bezierCurveTo(X(s*.15),Y(y-.09),X(s*.30),Y(y-.04),X(s*.36),Y(y+.08));
+        c.bezierCurveTo(X(s*.24),Y(y+.05),X(s*.12),Y(y+.08),0,Y(y+.05));
+        c.closePath(); c.fillStyle="#2d1b16"; c.fill(); });
+      break; }
+    case "palhaco": {
+      // peruca colorida
+      const cols=["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5"];
+      for(let i=0;i<9;i++){
+        const a=Math.PI*(i/8), px=Math.cos(a)*.52, py=top.y+.18-Math.sin(a)*.34;
+        ellipse(px,py,.15,.15,cols[i%cols.length]);
+      }
+      ellipse(nose.x,nose.y+.03,.13,.13,"#e53935");
+      ellipse(nose.x-.045,nose.y-.02,.04,.04,"rgba(255,255,255,.75)");
+      // boca exagerada
+      c.beginPath(); c.arc(0,Y(mouth.y-.06),X(.30),.15*Math.PI,.85*Math.PI);
+      c.strokeStyle="#e53935"; c.lineWidth=X(.07); c.stroke();
+      break; }
+    case "flores": {
+      const cols=["#ec407a","#ab47bc","#ffa726","#ef5350","#ffee58","#ec407a","#ab47bc"];
+      for(let i=0;i<7;i++){
+        const t=i/6, a=Math.PI*(1-t), px=Math.cos(a)*.52, py=top.y+.14-Math.sin(a)*.22;
+        for(let p=0;p<5;p++){
+          const pa=p/5*Math.PI*2;
+          ellipse(px+Math.cos(pa)*.065,py+Math.sin(pa)*.065,.06,.06,cols[i]);
+        }
+        ellipse(px,py,.045,.045,"#fff176");
+      }
+      break; }
+    case "aureola": {
+      c.save(); c.shadowColor="#ffd54f"; c.shadowBlur=X(.12);
+      c.beginPath(); c.ellipse(0,Y(top.y-.30),X(.42),X(.13),0,0,Math.PI*2);
+      c.strokeStyle="#ffd54f"; c.lineWidth=X(.075); c.stroke(); c.restore();
+      break; }
+    case "heroi": {
+      c.beginPath();
+      c.moveTo(X(-.54),Y(-.22));
+      c.quadraticCurveTo(0,Y(-.42),X(.54),Y(-.22));
+      c.quadraticCurveTo(X(.50),Y(.22),X(.20),Y(.16));
+      c.quadraticCurveTo(0,Y(nose.y+.02),X(-.20),Y(.16));
+      c.quadraticCurveTo(X(-.50),Y(.22),X(-.54),Y(-.22));
+      c.closePath(); c.fillStyle="#1565c0"; c.fill();
+      [eL,eR].forEach(e=>ellipse(e.x,e.y,.13,.085,"#fff"));
+      ellipse(0,-.30,.09,.09,"#ffd400");
+      c.fillStyle="#1565c0"; c.font=`900 ${X(.13)}px system-ui`; c.textAlign="center";
+      c.fillText("★",0,Y(-.255));
+      break; }
+  }
+  c.restore();
+}
+
+function render(c,W,H){
+  c.save();
+  c.filter = colorCss();
+  if(mode==="camera" && video.videoWidth){
+    if(facing==="user"){ c.translate(W,0); c.scale(-1,1); }
+    c.drawImage(video,0,0,W,H);
+  }else if(mode==="photo" && photoImg){
+    c.drawImage(photoImg,0,0,W,H);
+  }else{
+    c.fillStyle="#111"; c.fillRect(0,0,W,H);
+  }
+  c.restore();
+  drawFilter(c, facePoints(W,H));
+}
+
+function loop(){
+  requestAnimationFrame(loop);
+  if(mode==="camera" && video.videoWidth){
+    if(canvas.width!==video.videoWidth || canvas.height!==video.videoHeight){
+      canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+    }
+    if(faceMesh && !meshBusy && !meshFailed){
+      meshBusy=true;
+      faceMesh.send({image:video}).catch(()=>{ meshBusy=false; meshFailed=true; maybeManual(); });
+    }
+    if(landmarks){
+      if(!smooth) smooth=landmarks.map(p=>({x:p.x,y:p.y}));
+      else landmarks.forEach((p,i)=>{
+        smooth[i].x+=(p.x-smooth[i].x)*.55;
+        smooth[i].y+=(p.y-smooth[i].y)*.55;
+      });
+      if(performance.now()-lastFaceAt<1200 && $("status").textContent.startsWith("Procurando"))
+        status("");
+    }
+  }else if(mode==="photo" && photoImg){
+    const max=1280, s=Math.min(1,max/Math.max(photoImg.naturalWidth,photoImg.naturalHeight));
+    const W=Math.round(photoImg.naturalWidth*s), H=Math.round(photoImg.naturalHeight*s);
+    if(canvas.width!==W||canvas.height!==H){ canvas.width=W; canvas.height=H; }
+  }
+  render(ctx,canvas.width,canvas.height);
+}
+loop();
+
+// ---------- tirar foto / salvar / compartilhar ----------
+$("shoot").onclick=()=>{
+  if(mode==="idle"){ openCamera(); return; }
+  const out=document.createElement("canvas");
+  out.width=canvas.width; out.height=canvas.height;
+  render(out.getContext("2d"),out.width,out.height);
+  out.toBlob(blob=>{
+    if(!blob){ toast("Não consegui gerar a foto 😕"); return; }
+    lastBlob=blob;
+    if(lastUrl) URL.revokeObjectURL(lastUrl);
+    lastUrl=URL.createObjectURL(blob);
+    const th=$("thumb"); th.src=lastUrl; th.style.display="block";
+    $("shareBtn").style.display="flex"; $("dlBtn").style.display="flex";
+    $("spacer").style.display="none";
+    download(blob);
+    toast("Foto salva! 📸");
+  },"image/jpeg",.92);
+};
+function download(blob){
+  const a=document.createElement("a");
+  const d=new Date(), pad=n=>String(n).padStart(2,"0");
+  a.href=URL.createObjectURL(blob);
+  a.download=`foto-filtro-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+$("dlBtn").onclick=()=>{ if(lastBlob) download(lastBlob); };
+$("shareBtn").onclick=async ()=>{
+  if(!lastBlob) return;
+  const file=new File([lastBlob],"foto-filtro.jpg",{type:"image/jpeg"});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file],title:"Minha foto com filtro"}); }catch(e){}
+  }else{
+    download(lastBlob);
+    toast("Compartilhar não disponível aqui — foto baixada ⬇️");
+  }
+};
+$("thumb").onclick=()=>{ if(lastUrl) window.open(lastUrl,"_blank"); };
+
+// ---------- instalar (PWA) ----------
+let installPrompt=null;
+addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault(); installPrompt=e; $("installBtn").style.display="block";
+});
+$("installBtn").onclick=async ()=>{
+  if(!installPrompt) return;
+  installPrompt.prompt(); await installPrompt.userChoice.catch(()=>{});
+  installPrompt=null; $("installBtn").style.display="none";
+};
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
