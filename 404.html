@@ -23,7 +23,7 @@
   #status{position:fixed;top:calc(env(safe-area-inset-top,0px) + 66px);left:50%;transform:translateX(-50%);
     background:rgba(0,0,0,.55);padding:6px 14px;border-radius:999px;font-size:13px;z-index:5;white-space:nowrap;
     max-width:92vw;overflow:hidden;text-overflow:ellipsis;display:none}
-  #manualBox{position:fixed;left:12px;right:12px;bottom:292px;z-index:6;background:rgba(15,15,15,.78);
+  #manualBox{position:fixed;left:12px;right:12px;bottom:368px;z-index:6;background:rgba(15,15,15,.78);
     border-radius:16px;padding:10px 14px;display:none;backdrop-filter:blur(6px)}
   #manualBox p{margin:0 0 8px;font-size:13px;line-height:1.35}
   #manualBox label{font-size:12px;display:flex;align-items:center;gap:10px;margin-top:6px}
@@ -41,6 +41,22 @@
   .filterbtn .ico{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.16);
     border:3px solid transparent;display:flex;align-items:center;justify-content:center;font-size:27px}
   .filterbtn.sel .ico{border-color:#ffd400;background:rgba(255,212,0,.25)}
+  .filterbtn{position:relative}
+  .filterbtn .fav{position:absolute;top:-2px;right:2px;font-size:15px;color:#fff;
+    text-shadow:0 1px 4px rgba(0,0,0,.9);padding:4px}
+  .filterbtn .fav.on{color:#ff4081}
+  .filterbtn .lbl{max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #searchRow{align-items:center}
+  #search{flex:1;min-width:0;border:2px solid rgba(255,255,255,.35);border-radius:999px;
+    background:rgba(20,20,20,.65);color:#fff;padding:9px 15px;font-size:14px;outline:none}
+  #search:focus{border-color:#ffd400}
+  #search::placeholder{color:#bbb}
+  #count{flex:0 0 auto;font-size:12.5px;font-weight:700;color:#ffd400;
+    text-shadow:0 1px 4px rgba(0,0,0,.8)}
+  .morebtn{flex:0 0 auto;width:68px;border:0;background:transparent;color:#ffd400;cursor:pointer;
+    font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .morebtn .ico{width:54px;height:54px;border-radius:50%;border:3px dashed #ffd400;
+    display:flex;align-items:center;justify-content:center;font-size:24px}
   .controls{display:flex;align-items:center;justify-content:space-between;padding:6px 22px 4px}
   #thumb{width:52px;height:52px;border-radius:12px;object-fit:cover;border:2px solid rgba(255,255,255,.6);
     background:rgba(255,255,255,.12);display:none}
@@ -61,7 +77,7 @@
   #openGal{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.4)}
   #installBtn{display:none;background:transparent;color:#ffd400;border:2px solid #ffd400}
   #start small{color:#aaa;margin-top:16px;font-size:12.5px;line-height:1.45;max-width:340px}
-  #toast{position:fixed;left:50%;bottom:304px;transform:translateX(-50%);background:rgba(0,0,0,.8);
+  #toast{position:fixed;left:50%;bottom:380px;transform:translateX(-50%);background:rgba(0,0,0,.8);
     padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;display:none;white-space:nowrap}
   #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15;transition:opacity .25s}
 </style>
@@ -86,6 +102,10 @@
 </div>
 
 <div class="bottom">
+  <div class="row" id="searchRow">
+    <input id="search" type="search" placeholder="🔎 Buscar filtro… ex.: leão, coroa, bombeiro" autocomplete="off">
+    <span id="count"></span>
+  </div>
   <div class="row" id="colorRow"></div>
   <div class="row" id="catRow"></div>
   <div class="row" id="filterRow"></div>
@@ -101,7 +121,7 @@
 <div id="start">
   <div class="big">🕶️</div>
   <h1>Filtros na Foto</h1>
-  <p>Enquadre o rosto e o filtro aparece <b>na pessoa</b>, acompanhando o movimento: mais de 40 filtros — óculos, chapéus, animais, Natal e muito mais. Depois é só tirar a foto!</p>
+  <p>Enquadre o rosto e o filtro aparece <b>na pessoa</b>, acompanhando o movimento: <span id="startCount">centenas de filtros</span> — animais, óculos, chapéus, profissões, heróis, Halloween, Natal e muito mais. Use a busca 🔎 e o ❤️ para favoritos. Depois é só tirar a foto!</p>
   <button class="bigbtn" id="openCam">📷 Abrir a câmera</button>
   <button class="bigbtn" id="openGal">🖼️ Usar foto da galeria</button>
   <button class="bigbtn" id="installBtn">📲 Instalar o aplicativo</button>
@@ -121,8 +141,10 @@ const video = $("video");
 
 // [id, ícone, nome, categoria]
 const CATEGORIES = [
-  ["todos","✨ Todos"],["oculos","🕶️ Óculos"],["chapeus","🎩 Chapéus"],
-  ["animais","🐱 Animais"],["engracados","🤪 Engraçados"],["beleza","🌸 Beleza"],
+  ["todos","✨ Todos"],["favoritos","❤️ Favoritos"],["recentes","🕘 Recentes"],
+  ["animais","🐱 Animais"],["oculos","🕶️ Óculos"],["chapeus","🎩 Chapéus"],
+  ["profissoes","🧑‍🚒 Profissões"],["esportes","⚽ Esportes"],["herois","🦸 Heróis"],
+  ["halloween","🎃 Halloween"],["engracados","🤪 Engraçados"],["beleza","🌸 Beleza"],
   ["festa","🎉 Festa e Natal"]
 ];
 const FACE_FILTERS = [
@@ -156,6 +178,407 @@ const FACE_FILTERS = [
   ["aureola","😇","Auréola","festa"],["anjo","👼","Anjo","festa"],
   ["heroi","🦸","Herói","festa"]
 ];
+// ---------- filtros gerados por peças (centenas) ----------
+// Cada filtro é uma entrada de dados: peças desenhadas sobre os pontos do rosto.
+const GEN = {}, GEN_LIST = [];
+function def(id, ico, label, cat, parts, bg){
+  if(GEN[id]) return;
+  GEN[id] = {id, ico, label, cat, parts, bg: bg || "rgba(255,255,255,.16)"};
+  GEN_LIST.push([id, ico, label, cat]);
+}
+const ears=(shape,color,inner)=>({t:"ears",shape,color,inner});
+const muzzle=(color,nose,opt)=>Object.assign({t:"muzzle",color,nose},opt||{});
+const noseP=(color,shape)=>({t:"nose",color,shape});
+const whisk=color=>({t:"whiskers",color});
+const paint=(pattern,color)=>({t:"paint",pattern,color});
+const hat=(shape,color,accent)=>({t:"hat",shape,color,accent});
+const glassesP=(shape,color,lens)=>({t:"glasses",shape,color,lens});
+const maskP=(color,accent)=>({t:"mask",color,accent});
+const extra=(kind,color)=>({t:kind,color});
+
+// Animais: [id, ícone, nome, orelha, cor, corInterna, focinho, nariz, extras]
+// extras separados por "+": whisk, mane, stripes:#cor, spots:#cor, beak:#cor,
+// horn:#cor, antlers, trunk, fin, wings:#cor, antennae:#cor, teeth, tongue,
+// maskpaint:#cor, shell:#cor, gills, snout:#cor
+const ANIMALS = [
+  ["cachorro-dalmata","🐕","Dálmata","floppy","#f5f5f5","#424242","#ffffff","#212121","spots:#424242"],
+  ["cachorro-pug","🐶","Pug","floppy","#d7b98a","#8d6e63","#5d4037","#212121",""],
+  ["cachorro-poodle","🐩","Poodle","round","#f8bbd0","#f48fb1","#fce4ec","#ad1457","bow:#ec407a"],
+  ["cachorro-husky","🐺","Husky","pointy","#78909c","#eceff1","#eceff1","#212121","maskpaint:#455a64"],
+  ["cachorro-golden","🦮","Golden","floppy","#e0aa5e","#b97f35","#f3d9ae","#5d4037","tongue"],
+  ["cachorro-bulldog","🐶","Bulldog","small","#bcaaa4","#8d6e63","#d7ccc8","#212121","teeth"],
+  ["cachorro-chihuahua","🐕","Chihuahua","pointy","#d9a05b","#f8bbd0","#f3d9ae","#5d4037",""],
+  ["cachorro-pastor","🐕‍🦺","Pastor alemão","pointy","#8d6e63","#3e2723","#d7b98a","#212121",""],
+  ["gato-preto","🐈‍⬛","Gato preto","pointy","#212121","#f8bbd0","","#ec407a","whisk"],
+  ["gato-laranja","🐈","Gato laranja","pointy","#fb8c00","#ffe0b2","","#e65100","whisk+stripes:#e65100"],
+  ["gato-siames","🐱","Gato siamês","pointy","#d7ccc8","#5d4037","#5d4037","#3e2723","whisk"],
+  ["gatinha-rosa","🎀","Gatinha rosa","pointy","#f8bbd0","#fff","","#ec407a","whisk+bow:#ec407a"],
+  ["leao","🦁","Leão","round","#d99a3d","#8a5a1d","#f3d9ae","#7a3b2e","mane"],
+  ["tigre","🐯","Tigre","round","#fb8c00","#fff3e0","#fff3e0","#c62828","whisk+stripes:#212121"],
+  ["onca","🐆","Onça-pintada","round","#f2b544","#ffe082","#fff8e1","#6d4c41","whisk+spots:#4e342e"],
+  ["leopardo","🐆","Leopardo","round","#e8c872","#fff8e1","#fff8e1","#6d4c41","spots:#5d4037"],
+  ["zebra","🦓","Zebra","pointy","#f5f5f5","#424242","#eceff1","#212121","stripes:#212121+mohawk:#212121"],
+  ["girafa","🦒","Girafa","small","#f2c14e","#ffe082","#f7dc9a","#8a5a1d","spots:#b97f35+ossicones"],
+  ["elefante","🐘","Elefante","big","#90a4ae","#cfd8dc","","","trunk"],
+  ["macaco","🐵","Macaco","round","#8d6e63","#d7b98a","#e8c39e","#6d4c41",""],
+  ["panda","🐼","Panda","round","#212121","#424242","","#212121","eyepatch:#212121"],
+  ["raposa","🦊","Raposa","pointy","#ef6c00","#fff3e0","#fff3e0","#212121","whisk"],
+  ["lobo","🐺","Lobo","pointy","#78909c","#eceff1","#cfd8dc","#212121",""],
+  ["cavalo","🐴","Cavalo","pointy","#8d5a2b","#d7b98a","#c89b6a","#4e342e","mohawk:#4e342e"],
+  ["unicornio","🦄","Unicórnio","pointy","#fce4ec","#f8bbd0","#fff0f6","#ec407a","horn:#ffd54f+maneRainbow"],
+  ["dragao","🐲","Dragão","fin","#43a047","#a5d6a7","#c8e6c9","#2e7d32","horns:#fff8e1+wings:#66bb6a+teeth"],
+  ["dinossauro","🦖","Dinossauro","none","","","#a5d6a7","#2e7d32","spikes:#2e7d32+teeth"],
+  ["tubarao","🦈","Tubarão","fin","#78909c","#eceff1","#eceff1","#455a64","teeth"],
+  ["peixe","🐠","Peixe tropical","fin","#fb8c00","#ffe082","","","gills+stripes:#1e88e5"],
+  ["sapo","🐸","Sapo","none","","","","","frogEyes"],
+  ["porco","🐷","Porco","pointy","#f8bbd0","#f48fb1","","","snout:#f48fb1"],
+  ["vaca","🐮","Vaca","small","#f5f5f5","#f8bbd0","#f8bbd0","#ad1457","spots:#424242+horns:#d7ccc8"],
+  ["galinha","🐔","Galinha","none","","","","","beak:#fb8c00+comb:#e53935"],
+  ["pato","🦆","Pato","none","","","","","beakFlat:#fdd835"],
+  ["coruja","🦉","Coruja","pointy","#8d6e63","#d7ccc8","","","owlEyes+beak:#fb8c00"],
+  ["aguia","🦅","Águia","none","","","","","beakHook:#fdd835+feathers:#5d4037"],
+  ["borboleta","🦋","Borboleta","none","","","","","wings:#ab47bc+antennae:#4a148c"],
+  ["abelha","🐝","Abelha","none","","","","","wings:#e3f2fd+antennae:#212121+stripes:#212121"],
+  ["joaninha","🐞","Joaninha","none","","","","","antennae:#212121+spots:#212121+cheeks:#e53935"],
+  ["tartaruga","🐢","Tartaruga","none","","","#c5e1a5","#558b2f","shell:#558b2f"],
+  ["cobra","🐍","Cobra","none","","","","","tongueFork+stripes:#2e7d32"],
+  ["pinguim","🐧","Pinguim","none","","","","","beak:#fb8c00+hood:#263238"],
+  ["flamingo","🦩","Flamingo","none","","","","","beakHook:#ec407a+feathers:#f48fb1"],
+  ["polvo","🐙","Polvo","none","","","","","tentacles:#ab47bc"],
+  ["caranguejo","🦀","Caranguejo","none","","","","","claws:#e53935+antennae:#c62828"],
+  ["esquilo","🐿️","Esquilo","pointy","#b97f35","#f3d9ae","#f3d9ae","#5d4037","teeth"],
+  ["coala","🐨","Coala","big","#90a4ae","#eceff1","","#37474f",""],
+  ["canguru","🦘","Canguru","long","#c89b6a","#f3d9ae","#e8c39e","#6d4c41",""],
+  ["hipopotamo","🦛","Hipopótamo","small","#9575cd","#d1c4e9","#b39ddb","#5e35b1","teeth"],
+  ["rinoceronte","🦏","Rinoceronte","small","#90a4ae","#cfd8dc","#b0bec5","#546e7a","horn:#eceff1"],
+  ["bufalo","🐃","Búfalo","small","#5d4037","#8d6e63","#8d6e63","#212121","horns:#d7ccc8"],
+  ["cabra","🐐","Cabra","small","#eceff1","#f8bbd0","#f5f5f5","#ad1457","horns:#bcaaa4+beardGoat:#eceff1"],
+  ["ovelha","🐑","Ovelha","small","#5d4037","#8d6e63","","#212121","wool:#ffffff"],
+  ["burro","🫏","Burro","long","#90a4ae","#eceff1","#cfd8dc","#455a64",""],
+  ["camelo","🐪","Camelo","small","#d9a05b","#f3d9ae","#e8c39e","#8a5a1d",""],
+  ["lhama","🦙","Lhama","long","#eceff1","#f8bbd0","#f5f5f5","#ad1457","wool:#ffffff"],
+  ["guaxinim","🦝","Guaxinim","pointy","#78909c","#eceff1","#eceff1","#212121","maskpaint:#37474f"],
+  ["morcego","🦇","Morcego","pointy","#5e35b1","#b39ddb","","#311b92","wings:#4527a0+teeth"],
+  ["aranha","🕷️","Aranha","none","","","","","spiderLegs+eyepatch:#212121"],
+  ["caracol","🐌","Caracol","none","","","","","antennae:#8d6e63+shell:#fb8c00"],
+  ["passaro-azul","🐦","Pássaro azul","none","","","","","beak:#fb8c00+feathers:#42a5f5"],
+  ["papagaio","🦜","Papagaio","none","","","","","beakHook:#fdd835+feathers:#43a047"],
+  ["tucano","🦜","Tucano","none","","","","","beakBig:#fb8c00+feathers:#212121"],
+  ["cisne","🦢","Cisne","none","","","","","beak:#fb8c00+feathers:#ffffff"],
+  ["pavao","🦚","Pavão","none","","","","","crest:#1e88e5+feathers:#00897b"],
+  ["peru","🦃","Peru","none","","","","","beak:#fb8c00+comb:#e53935+feathers:#8d6e63"],
+  ["gato-oculos","😎","Gato estiloso","pointy","#ffb74d","#ffe0b2","","#e65100","whisk+glassesCool"],
+  ["cachorro-oculos","😎","Cachorro estiloso","floppy","#a1887f","#5d4037","#d7ccc8","#212121","glassesCool+tongue"],
+  ["urso-polar","🐻‍❄️","Urso polar","round","#ffffff","#eceff1","#f5f5f5","#212121",""],
+  ["panda-vermelho","🦊","Panda-vermelho","pointy","#d84315","#fff3e0","#fff3e0","#4e342e","maskpaint:#fff3e0"],
+  ["preguica","🦥","Preguiça","none","","","","","maskpaint:#8d6e63"],
+  ["tatu","🦔","Tatu","small","#bcaaa4","#d7ccc8","#d7ccc8","#6d4c41","shell:#8d6e63"],
+  ["ouriço","🦔","Ouriço","small","#8d6e63","#d7ccc8","#e8c39e","#212121","spikes:#5d4037"],
+  ["golfinho","🐬","Golfinho","fin","#64b5f6","#bbdefb","#bbdefb","#1565c0",""],
+  ["baleia","🐳","Baleia","fin","#42a5f5","#bbdefb","#bbdefb","#1565c0","spout"],
+  ["cavalo-marinho","🐠","Cavalo-marinho","fin","#ffb300","#ffe082","","","snout:#fb8c00+spikes:#fb8c00"],
+  ["estrela-do-mar","⭐","Estrela-do-mar","none","","","","","starFace:#fb8c00"],
+  ["vaca-mimosa","🐄","Vaca mimosa","small","#ffffff","#f8bbd0","#f8bbd0","#ad1457","spots:#212121+bow:#e53935"],
+  ["galo","🐓","Galo","none","","","","","beak:#fb8c00+comb:#c62828+feathers:#1565c0"],
+  ["rato","🐭","Ratinho","big","#b0bec5","#f8bbd0","#eceff1","#ec407a","whisk+teeth"],
+  ["hamster","🐹","Hamster","round","#e0aa5e","#f8bbd0","#f7dc9a","#ad1457","cheeks:#f8bbd0+teeth"],
+  ["raposa-artica","🦊","Raposa ártica","pointy","#ffffff","#eceff1","#ffffff","#212121","whisk"],
+  ["veado","🦌","Veado","small","#b97f35","#f3d9ae","#e8c39e","#5d4037","antlers+spots:#fff3e0"],
+  ["rena","🦌","Rena","small","#a1887f","#d7ccc8","#d7ccc8","#c62828","antlers"],
+  ["alce","🫎","Alce","small","#8d6e63","#d7ccc8","#bcaaa4","#4e342e","antlersBig"],
+  ["javali","🐗","Javali","pointy","#6d4c41","#a1887f","","","snout:#8d6e63+teeth"],
+  ["hiena","🐆","Hiena","round","#c8a165","#5d4037","#e8c39e","#212121","spots:#5d4037"],
+  ["guepardo","🐆","Guepardo","round","#f7c948","#fff8e1","#fff8e1","#212121","spots:#212121+whisk"],
+  ["lince","🐱","Lince","pointy","#d9a05b","#212121","","#ad1457","whisk+tufts"]
+];
+ANIMALS.forEach(([id,ico,label,earShape,color,inner,muz,nose,extras])=>{
+  const parts=[];
+  const ex=(extras||"").split("+").filter(Boolean);
+  const has=k=>ex.some(e=>e===k||e.startsWith(k+":"));
+  const colOf=k=>{const e=ex.find(x=>x.startsWith(k+":"));return e?e.split(":")[1]:null;};
+  if(has("mane")) parts.push(extra("mane","#b97f35"));
+  if(has("maneRainbow")) parts.push(extra("maneRainbow"));
+  if(has("wings")) parts.push(extra("wings",colOf("wings")));
+  if(has("shell")) parts.push(extra("shell",colOf("shell")));
+  if(has("hood")) parts.push(extra("hood",colOf("hood")));
+  if(has("wool")) parts.push(extra("wool",colOf("wool")));
+  if(has("feathers")) parts.push(extra("feathers",colOf("feathers")));
+  if(earShape && earShape!=="none") parts.push(ears(earShape,color,inner));
+  if(has("mohawk")) parts.push(extra("mohawk",colOf("mohawk")));
+  if(has("spikes")) parts.push(extra("spikes",colOf("spikes")));
+  if(has("horn")) parts.push(extra("horn",colOf("horn")));
+  if(has("horns")) parts.push(extra("horns",colOf("horns")));
+  if(has("antlers")) parts.push(extra("antlers","#8d6e63"));
+  if(has("antlersBig")) parts.push(extra("antlersBig","#a1887f"));
+  if(has("ossicones")) parts.push(extra("ossicones","#8a5a1d"));
+  if(has("antennae")) parts.push(extra("antennae",colOf("antennae")));
+  if(has("crest")) parts.push(extra("crest",colOf("crest")));
+  if(has("comb")) parts.push(extra("comb",colOf("comb")));
+  if(has("tufts")) parts.push(extra("tufts","#212121"));
+  if(has("maskpaint")) parts.push(paint("maskband",colOf("maskpaint")));
+  if(has("eyepatch")) parts.push(paint("eyepatch",colOf("eyepatch")));
+  if(has("stripes")) parts.push(paint("stripes",colOf("stripes")));
+  if(has("spots")) parts.push(paint("spots",colOf("spots")));
+  if(has("cheeks")) parts.push(extra("cheeks",colOf("cheeks")));
+  if(has("frogEyes")) parts.push(extra("frogEyes","#66bb6a"));
+  if(has("owlEyes")) parts.push(extra("owlEyes","#fdd835"));
+  if(has("gills")) parts.push(extra("gills","#1565c0"));
+  if(has("tentacles")) parts.push(extra("tentacles",colOf("tentacles")));
+  if(has("claws")) parts.push(extra("claws",colOf("claws")));
+  if(has("spiderLegs")) parts.push(extra("spiderLegs","#212121"));
+  if(has("starFace")) parts.push(extra("starFace",colOf("starFace")));
+  if(has("spout")) parts.push(extra("spout","#64b5f6"));
+  if(muz) parts.push(muzzle(muz,nose,{teeth:has("teeth"),tongue:has("tongue")}));
+  else if(nose) parts.push(noseP(nose,"round"));
+  if(has("snout")) parts.push(extra("snout",colOf("snout")));
+  if(has("beak")) parts.push(extra("beak",colOf("beak")));
+  if(has("beakFlat")) parts.push(extra("beakFlat",colOf("beakFlat")));
+  if(has("beakHook")) parts.push(extra("beakHook",colOf("beakHook")));
+  if(has("beakBig")) parts.push(extra("beakBig",colOf("beakBig")));
+  if(has("trunk")) parts.push(extra("trunk","#90a4ae"));
+  if(has("tongueFork")) parts.push(extra("tongueFork","#e53935"));
+  if(has("beardGoat")) parts.push(extra("beardGoat",colOf("beardGoat")));
+  if(has("whisk")) parts.push(whisk("rgba(255,255,255,.92)"));
+  if(has("bow")) parts.push(extra("bow",colOf("bow")));
+  if(has("glassesCool")) parts.push(glassesP("rect","#212121","rgba(10,10,14,.92)"));
+  def(id,ico,label,"animais",parts,color||undefined);
+});
+
+// Cores base para variações
+const CORES=[["vermelho","#e53935"],["azul","#1e88e5"],["verde","#43a047"],
+  ["roxo","#8e24aa"],["rosa","#ec407a"],["dourado","#c9a227"],
+  ["branco","#f5f5f5"],["preto","#212121"],["laranja","#fb8c00"],
+  ["turquesa","#00acc1"],["neon","#76ff03"],["prata","#b0bec5"]];
+
+// Óculos: formatos × cores
+[["redondo","round","⭕"],["quadrado","rect","🟦"],["estrela","star","⭐"],["coração","heart","💗"]]
+.forEach(([fname,shape,ico])=>{
+  CORES.slice(0,8).forEach(([cname,color])=>{
+    def(`oculos-${shape}-${cname}`,ico,`Óculos ${fname} ${cname}`,"oculos",
+      [glassesP(shape,color,color+"cc")],color);
+  });
+});
+def("oculos-espelhado","🪞","Óculos espelhado","oculos",[glassesP("shield","#90caf9","rgba(100,200,255,.85)")],"#90caf9");
+def("oculos-futurista","🤖","Óculos futurista","oculos",[glassesP("shield","#212121","rgba(0,229,255,.75)")],"#00e5ff");
+def("monoculo","🧐","Monóculo","oculos",[extra("monocle","#c9a227")],"#c9a227");
+def("olhos-esbugalhados","👀","Olhos esbugalhados","engracados",[extra("googly")],"#fff");
+def("olhos-estrela","🤩","Olhos de estrela","engracados",[extra("starEyes","#ffd400")],"#ffd400");
+def("olhos-espiral","😵","Olhos em espiral","engracados",[extra("spiralEyes","#212121")],"#fff");
+
+// Chapéus e bonés por cor
+CORES.forEach(([cname,color])=>{
+  def(`bone-${cname}`,"🧢",`Boné ${cname}`,"chapeus",[hat("cap",color,color)],color);
+});
+CORES.slice(0,10).forEach(([cname,color])=>{
+  def(`gorro-${cname}`,"🧶",`Gorro ${cname}`,"chapeus",[hat("beanie",color,"#ffffff")],color);
+  def(`festa-chapeu-${cname}`,"🥳",`Chapéu de festa ${cname}`,"festa",[hat("party",color,"#ffd400")],color);
+});
+[["cartola-roxa","🎩","Cartola roxa","#6a1b9a"],["cartola-dourada","🎩","Cartola dourada","#c9a227"],
+ ["chapeu-bruxa","🧙","Chapéu de bruxo","#4a148c"],["chapeu-mago","🧙‍♂️","Chapéu de mago","#1565c0"],
+ ["chapeu-pescador","🎣","Chapéu de pescador","#558b2f"],["chapeu-marinheiro","⚓","Quepe de marinheiro","#ffffff"],
+ ["boina-vermelha","🎨","Boina de artista","#c62828"],["boina-preta","🎨","Boina preta","#212121"],
+ ["chapeu-cangaceiro","🌵","Chapéu de cangaceiro","#8d6e63"],["chapeu-fazendeiro","🌾","Chapéu de fazendeiro","#e6c87a"],
+ ["capacete-obra","👷","Capacete de obra","#fdd835"],["capacete-bombeiro","🧑‍🚒","Capacete de bombeiro","#c62828"],
+ ["quepe-policial","👮","Quepe de policial","#1a237e"],["chapeu-chef","🧑‍🍳","Chapéu de chef","#ffffff"],
+ ["touca-enfermagem","🧑‍⚕️","Touca de enfermagem","#ffffff"],["capacete-astronauta","🧑‍🚀","Capacete de astronauta","#eceff1"],
+ ["capacete-piloto","✈️","Capacete de piloto","#5d4037"],["coroa-rei","🤴","Coroa de rei","#ffc107"],
+ ["coroa-rainha","👸","Coroa de rainha","#f8bbd0"],["tiara-princesa","👑","Tiara de princesa","#b0bec5"],
+ ["peruca-juiz","⚖️","Peruca de juiz","#eceff1"],["chapeu-pirata2","🏴‍☠️","Chapéu de pirata","#212121"],
+ ["chapeu-cowboy-marrom","🤠","Cowboy marrom","#6d4c41"],["chapeu-cowboy-preto","🤠","Cowboy preto","#212121"],
+ ["chapeu-cowboy-rosa","🤠","Cowboy rosa","#ec407a"],["gorro-noel-azul","🎅","Gorro Noel azul","#1565c0"],
+ ["gorro-noel-verde","🎅","Gorro Noel verde","#2e7d32"],["gorro-noel-rosa","🎅","Gorro Noel rosa","#ec407a"]
+].forEach(([id,ico,label,color])=>{
+  const shape = id.startsWith("coroa")?"crown":id.startsWith("tiara")?"tiara":
+    id.includes("chef")?"chef":id.includes("astronauta")?"astronaut":
+    id.includes("bombeiro")?"fire":id.includes("policial")||id.includes("marinheiro")?"police":
+    id.includes("enfermagem")?"nurse":id.includes("bruxa")||id.includes("mago")?"witch":
+    id.includes("juiz")?"wig":id.includes("noel")?"santa":
+    id.includes("cowboy")?"cowboy":id.includes("boina")?"beret":
+    id.includes("capacete")?"helmet":"wide";
+  const cat = /bombeiro|policial|chef|enfermagem|astronauta|piloto|obra|juiz/.test(id)?"profissoes":
+    id.includes("noel")?"festa":id.includes("coroa")||id.includes("tiara")?"beleza":"chapeus";
+  def(id,ico,label,cat,[hat(shape,color,"#ffd400")],color);
+});
+
+// Profissões completas (chapéu + acessório)
+[["prof-bombeiro","🧑‍🚒","Bombeiro",[hat("fire","#c62828","#fdd835")]],
+ ["prof-policial","👮","Policial",[hat("police","#1a237e","#ffd400"),glassesP("rect","#212121","rgba(10,10,14,.9)")]],
+ ["prof-medico","🩺","Médico",[extra("headMirror"),extra("maskMed","#b3e5fc")]],
+ ["prof-dentista","🦷","Dentista",[extra("maskMed","#c8e6c9")]],
+ ["prof-chef","🧑‍🍳","Chef de cozinha",[hat("chef","#ffffff"),mustachePart("#5d4037")]],
+ ["prof-astronauta","🧑‍🚀","Astronauta",[hat("astronaut","#eceff1")]],
+ ["prof-piloto","🧑‍✈️","Piloto",[hat("police","#263238","#ffd400"),glassesP("rect","#212121","rgba(10,10,14,.9)")]],
+ ["prof-marinheiro","⚓","Marinheiro",[hat("police","#ffffff","#1565c0"),extra("bowtie","#c62828")]],
+ ["prof-fazendeiro","🧑‍🌾","Fazendeiro",[hat("wide","#e6c87a","#c62828")]],
+ ["prof-construtor","👷","Construtor",[hat("helmet","#fdd835")]],
+ ["prof-professor","🧑‍🏫","Professor",[glassesP("round","#5b3a1e","rgba(180,220,255,.18)"),extra("bowtie","#6a1b9a")]],
+ ["prof-juiz","🧑‍⚖️","Juiz",[hat("wig","#eceff1")]],
+ ["prof-artista","🎨","Artista",[hat("beret","#c62828"),mustachePart("#212121")]],
+ ["prof-detetive","🕵️","Detetive",[hat("wide","#8d6e63","#5d4037"),glassesP("round","#212121","rgba(0,0,0,.35)")]],
+ ["prof-pescador","🎣","Pescador",[hat("wide","#558b2f","#33691e")]],
+ ["prof-rei","🤴","Rei",[hat("crown","#ffc107"),extra("necklace","#c62828")]],
+ ["prof-rainha","👸","Rainha",[hat("crown","#f8bbd0"),extra("earrings","#ffd54f"),extra("necklace","#ec407a")]],
+ ["prof-palhaco","🤡","Palhaço de circo",[hat("wig","#e53935"),noseP("#e53935","big"),paint("clown","#ffffff")]],
+ ["prof-mago","🧙","Mago",[hat("witch","#1565c0","#ffd400"),beardPart("#eceff1")]],
+ ["prof-bruxa","🧙‍♀️","Bruxa",[hat("witch","#4a148c","#76ff03")]]
+].forEach(([id,ico,label,parts])=>def(id,ico,label,"profissoes",parts));
+function mustachePart(color){ return {t:"mustache",color}; }
+function beardPart(color){ return {t:"beard",color}; }
+
+// Esportes
+CORES.slice(0,8).forEach(([cname,color])=>{
+  def(`faixa-${cname}`,"🏃",`Faixa de atleta ${cname}`,"esportes",[hat("headband",color,"#ffffff")],color);
+});
+[["capacete-ciclismo","🚴","Capacete de ciclismo",[hat("bike","#e53935","#212121")]],
+ ["capacete-futebol-americano","🏈","Futebol americano",[hat("football","#1565c0","#ffffff")]],
+ ["oculos-natacao","🏊","Óculos de natação",[glassesP("swim","#212121","rgba(30,136,229,.7)")],],
+ ["touca-natacao","🏊","Touca de natação",[hat("swimcap","#1e88e5")]],
+ ["medalha-ouro","🥇","Medalha de ouro",[extra("medal","#ffd400")]],
+ ["medalha-prata","🥈","Medalha de prata",[extra("medal","#cfd8dc")]],
+ ["medalha-bronze","🥉","Medalha de bronze",[extra("medal","#cd7f32")]],
+ ["pintura-torcida","⚽","Pintura de torcida",[paint("flag","#43a047")]],
+ ["bone-time-verde","⚽","Boné do time verde",[hat("cap","#2e7d32","#ffffff")]],
+ ["bone-time-azul","⚽","Boné do time azul",[hat("cap","#1565c0","#ffffff")]],
+ ["bone-time-vermelho","⚽","Boné do time vermelho",[hat("cap","#c62828","#ffffff")]],
+ ["bone-time-preto","⚽","Boné do time preto",[hat("cap","#212121","#ffffff")]],
+ ["capacete-skate","🛹","Capacete de skate",[hat("helmet","#8e24aa")]],
+ ["oculos-esqui","⛷️","Óculos de esqui",[glassesP("shield","#212121","rgba(255,143,0,.8)")],],
+ ["lutador","🥊","Lutador",[extra("mouthguard","#e53935"),paint("stripes","#c62828")]],
+ ["surfista","🏄","Surfista",[glassesP("rect","#00acc1","rgba(0,172,193,.75)"),extra("necklace","#ffffff")]]
+].forEach(([id,ico,label,parts])=>def(id,ico,label,"esportes",parts));
+
+// Super-heróis e máscaras
+[["vermelho-azul","#c62828","#1565c0"],["preto-dourado","#212121","#ffd400"],
+ ["verde-roxo","#2e7d32","#6a1b9a"],["rosa-branco","#ec407a","#ffffff"],
+ ["azul-prata","#1565c0","#cfd8dc"],["laranja-preto","#ef6c00","#212121"],
+ ["turquesa-dourado","#00838f","#ffd400"],["roxo-prata","#6a1b9a","#cfd8dc"],
+ ["vermelho-preto","#b71c1c","#212121"],["verde-dourado","#1b5e20","#ffd400"],
+ ["azul-rosa","#283593","#f48fb1"],["branco-dourado","#f5f5f5","#c9a227"]
+].forEach(([name,color,accent],i)=>{
+  def(`heroi-${name}`,"🦸",`Herói ${name.replace("-"," e ")}`,"herois",
+    [maskP(color,accent)],color);
+});
+[["mascara-carnaval-ouro","🎭","Máscara de carnaval dourada","#c9a227","#c62828"],
+ ["mascara-carnaval-roxa","🎭","Máscara de carnaval roxa","#6a1b9a","#ffd400"],
+ ["mascara-carnaval-verde","🎭","Máscara de carnaval verde","#2e7d32","#ffd400"],
+ ["mascara-veneza","🎭","Máscara de Veneza","#f5f5f5","#c9a227"],
+ ["ninja","🥷","Ninja",null,null],
+ ["ladrao","🦹","Vilão mascarado","#212121","#e53935"]
+].forEach(([id,ico,label,color,accent])=>{
+  if(id==="ninja") def(id,ico,label,"herois",[extra("ninja","#263238")],"#263238");
+  else def(id,ico,label,"herois",[maskP(color,accent)],color);
+});
+
+// Halloween
+[["caveira","💀","Caveira",[paint("skull","#f5f5f5")]],
+ ["caveira-mexicana","💀","Caveira mexicana",[paint("skullMex","#f5f5f5")]],
+ ["abobora","🎃","Abóbora",[paint("pumpkin","#fb8c00")]],
+ ["fantasma","👻","Fantasma",[extra("ghost","#f5f5f5")]],
+ ["mumia","🧟","Múmia",[paint("mummy","#d7ccc8")]],
+ ["zumbi","🧟","Zumbi",[paint("zombie","#7cb342")]],
+ ["frankenstein","🧌","Frankenstein",[paint("franken","#66bb6a")]],
+ ["vampiro2","🧛","Vampiro clássico",[extra("fangs"),paint("stripes","#b71c1c")]],
+ ["diabo","😈","Diabo",[extra("horns","#c62828"),paint("cheekTint","rgba(229,57,53,.35)")]],
+ ["bruxa-halloween","🧙‍♀️","Bruxa do Halloween",[hat("witch","#212121","#76ff03"),paint("cheekTint","rgba(124,179,66,.4)")]],
+ ["teia-aranha","🕸️","Teia de aranha",[paint("web","rgba(255,255,255,.85)")]],
+ ["morcego-halloween","🦇","Morcego do Halloween",[ears("pointy","#311b92","#7e57c2"),extra("wings","#4527a0"),extra("fangs")]],
+ ["gato-halloween","🐈‍⬛","Gato do Halloween",[ears("pointy","#212121","#fb8c00"),whisk("rgba(255,255,255,.9)"),noseP("#fb8c00","round")]],
+ ["palhaco-assustador","🤡","Palhaço assustador",[paint("clown","#ffffff"),noseP("#b71c1c","big"),hat("wig","#212121")]],
+ ["esqueleto-neon","💀","Esqueleto neon",[paint("skull","#76ff03")]],
+ ["caveira-rosa","💀","Caveira rosa",[paint("skull","#f8bbd0")]],
+ ["caveira-dourada","💀","Caveira dourada",[paint("skull","#ffd54f")]],
+ ["olho-monstro","👁️","Olho de monstro",[extra("monsterEye","#7cb342"),extra("horns","#558b2f")]],
+ ["lobisomem","🐺","Lobisomem",[ears("pointy","#5d4037","#8d6e63"),muzzle("#8d6e63","#212121",{teeth:true}),paint("stripes","#4e342e")]],
+ ["morte","☠️","Ceifador",[extra("hood","#212121"),paint("skull","#eceff1")]]
+].forEach(([id,ico,label,parts])=>def(id,ico,label,"halloween",parts));
+
+// Beleza: maquiagem, coroas de flores, laços, tiaras
+CORES.slice(0,10).forEach(([cname,color])=>{
+  def(`maquiagem-${cname}`,"💄",`Maquiagem ${cname}`,"beleza",
+    [extra("makeup",color)],color);
+});
+[["rosa","#ec407a"],["vermelha","#e53935"],["amarela","#fdd835"],["roxa","#ab47bc"],
+ ["branca","#ffffff"],["laranja","#fb8c00"],["azul","#42a5f5"],["tropical","#ff7043"]
+].forEach(([name,color])=>{
+  def(`coroa-flores-${name}`,"🌺",`Coroa de flores ${name}`,"beleza",
+    [extra("flowerCrown",color)],color);
+  def(`laco-${name}`,"🎀",`Laço ${name}`,"beleza",[extra("bow",color)],color);
+});
+CORES.slice(0,8).forEach(([cname,color])=>{
+  def(`tiara-${cname}`,"👑",`Tiara ${cname}`,"beleza",[hat("tiara",color,"#ffffff")],color);
+});
+[["brincos-dourados","✨","Brincos dourados",[extra("earrings","#ffd54f")]],
+ ["brincos-rosa","✨","Brincos rosa",[extra("earrings","#f48fb1")]],
+ ["colar-perolas","📿","Colar de pérolas",[extra("necklace","#ffffff")]],
+ ["colar-ouro","📿","Colar de ouro",[extra("necklace","#ffd54f")]],
+ ["sardas","☺️","Sardas",[paint("freckles","rgba(141,85,36,.8)")]],
+ ["pintura-estrelas","⭐","Pintura de estrelas",[paint("stars","#ffd400")]],
+ ["pintura-coracoes","💗","Pintura de corações",[paint("hearts","#ec407a")]],
+ ["pintura-borboleta","🦋","Borboleta pintada",[paint("butterflyPaint","#ab47bc")]],
+ ["cabelo-arco-iris","🌈","Cabelo arco-íris",[extra("rainbowHair")]],
+ ["cabelo-azul","💙","Cabelo azul",[extra("hairColor","#42a5f5")]],
+ ["cabelo-rosa","🩷","Cabelo rosa",[extra("hairColor","#f48fb1")]],
+ ["cabelo-verde","💚","Cabelo verde",[extra("hairColor","#66bb6a")]],
+ ["cabelo-roxo","💜","Cabelo roxo",[extra("hairColor","#ab47bc")]]
+].forEach(([id,ico,label,parts])=>def(id,ico,label,"beleza",parts));
+
+// Engraçados: bigodes, barbas, narizes
+[["preto","#212121"],["castanho","#5d4037"],["loiro","#d9a05b"],["ruivo","#d84315"],
+ ["grisalho","#b0bec5"],["branco","#ffffff"],["azul","#1e88e5"],["rosa","#ec407a"]
+].forEach(([name,color])=>{
+  def(`bigode-${name}`,"👨",`Bigode ${name}`,"engracados",[{t:"mustache",color}],color);
+  def(`barba-${name}`,"🧔",`Barba ${name}`,"engracados",[{t:"beard",color},{t:"mustache",color}],color);
+});
+CORES.slice(0,8).forEach(([cname,color])=>{
+  def(`nariz-palhaco-${cname}`,"🔴",`Nariz de palhaço ${cname}`,"engracados",
+    [noseP(color,"big")],color);
+});
+[["lingua-azul","👅","Língua azul",[extra("tongueColor","#42a5f5")]],
+ ["lingua-verde","👅","Língua verde",[extra("tongueColor","#66bb6a")]],
+ ["dentes-vampiro","🧛","Dentes de vampiro",[extra("fangs")]],
+ ["dentes-coelho","🐰","Dentes de coelho",[extra("bunnyTeeth")]],
+ ["boca-palhaço","🤡","Boca de palhaço",[paint("clownMouth","#e53935"),noseP("#e53935","big")]],
+ ["sobrancelha-grossa","🤨","Sobrancelha grossa",[extra("brows","#212121")]],
+ ["monocelha","🤨","Monocelha",[extra("unibrow","#212121")]],
+ ["cabelo-palhaco","🤡","Cabelo de palhaço",[hat("wig","#fb8c00"),noseP("#e53935","big")]],
+ ["cabelo-afro","🪮","Cabelo afro",[extra("afro","#212121")]],
+ ["cabelo-moicano","🎸","Moicano",[extra("mohawk","#e53935")]],
+ ["cabelo-moicano-azul","🎸","Moicano azul",[extra("mohawk","#1e88e5")]],
+ ["antenas-alien","👽","Antenas de alien",[extra("antennae","#66bb6a"),paint("cheekTint","rgba(102,187,106,.35)")]],
+ ["orelhas-elfo","🧝","Orelhas de elfo",[ears("elf","#ffccbc","#ffab91")]],
+ ["chifres-unicornio","🦄","Chifre de unicórnio",[extra("horn","#f8bbd0"),extra("maneRainbow")]],
+ ["aureola-dourada","😇","Auréola dourada",[extra("halo","#ffd54f")]],
+ ["aureola-prata","😇","Auréola prateada",[extra("halo","#cfd8dc")]],
+ ["asas-anjo","👼","Asas de anjo",[extra("wings","#ffffff"),extra("halo","#ffd54f")]],
+ ["asas-fada","🧚","Asas de fada",[extra("wings","#f8bbd0"),extra("flowerCrown","#ec407a")]],
+ ["asas-borboleta","🦋","Asas de borboleta",[extra("wings","#42a5f5"),extra("antennae","#1565c0")]]
+].forEach(([id,ico,label,parts])=>def(id,ico,label,"engracados",parts));
+
+// Festa e Natal
+[["rena-natal","🦌","Rena de Natal",[ears("small","#a1887f","#d7ccc8"),extra("antlers","#8d6e63"),noseP("#e53935","big")]],
+ ["boneco-neve","⛄","Boneco de neve",[hat("top","#212121","#c62828"),extra("beak","#fb8c00"),extra("cheeks","#f48fb1")]],
+ ["arvore-natal","🎄","Árvore de Natal",[extra("treeHat","#2e7d32")]],
+ ["papai-noel-completo","🎅","Papai Noel completo",[hat("santa","#c62828"),{t:"beard",color:"#ffffff"},{t:"mustache",color:"#ffffff"}]],
+ ["mamae-noel","🤶","Mamãe Noel",[hat("santa","#c62828"),extra("makeup","#e53935"),extra("earrings","#ffd54f")]],
+ ["duende-natal","🧝","Duende de Natal",[hat("party","#2e7d32","#c62828"),ears("elf","#ffccbc","#ffab91")]],
+ ["ano-novo-oculos","🎆","Óculos de Ano Novo",[glassesP("star","#ffd400","rgba(255,212,0,.85)")]],
+ ["aniversario-bolo","🎂","Bolo de aniversário",[extra("cakeHat","#f8bbd0")]],
+ ["aniversario-vela","🕯️","Vela de aniversário",[extra("candleHat","#42a5f5")]],
+ ["confete","🎉","Confete",[paint("confetti","#e53935")]],
+ ["moldura-coracoes","💗","Moldura de corações",[extra("frame","hearts")]],
+ ["moldura-estrelas","⭐","Moldura de estrelas",[extra("frame","stars")]],
+ ["moldura-flores","🌸","Moldura de flores",[extra("frame","flowers")]],
+ ["moldura-natal","🎄","Moldura de Natal",[extra("frame","christmas")]],
+ ["gravata-borboleta-vermelha","🤵","Gravata borboleta vermelha",[extra("bowtie","#c62828")]],
+ ["gravata-borboleta-azul","🤵","Gravata borboleta azul",[extra("bowtie","#1565c0")]],
+ ["gravata-borboleta-rosa","🤵","Gravata borboleta rosa",[extra("bowtie","#ec407a")]],
+ ["gravata-social","👔","Gravata social",[extra("tie","#1565c0")]],
+ ["colar-havaiano","🌺","Colar havaiano",[extra("lei","#ec407a"),extra("flowerCrown","#fb8c00")]],
+ ["festa-junina","🌽","Festa junina",[hat("wide","#e6c87a","#e53935"),paint("freckles","rgba(141,85,36,.8)"),extra("cheeks","#f48fb1")]]
+].forEach(([id,ico,label,parts])=>def(id,ico,label,"festa",parts));
+
+FACE_FILTERS.push(...GEN_LIST);
+
 const COLOR_FILTERS = [
   ["normal","Normal","none"],["pb","Preto e branco","grayscale(1) contrast(1.05)"],
   ["sepia","Sépia","sepia(.75) contrast(1.02)"],
@@ -165,9 +588,19 @@ const COLOR_FILTERS = [
   ["dourado","Dourado","sepia(.45) saturate(1.5) hue-rotate(-14deg) brightness(1.08) contrast(1.05)"],
   ["rosa","Rosa","sepia(.3) saturate(1.45) hue-rotate(-32deg) brightness(1.07)"],
   ["azul","Azul céu","saturate(1.25) hue-rotate(28deg) brightness(1.08) contrast(1.02)"],
-  ["vinheta","Vinheta","contrast(1.08) saturate(1.15)"]
+  ["vinheta","Vinheta","contrast(1.08) saturate(1.15)"],
+  ["dramatico","Dramático","contrast(1.35) saturate(.75) brightness(.95)"],
+  ["neon","Neon","saturate(2.1) hue-rotate(-18deg) contrast(1.15)"],
+  ["pastel","Pastel","saturate(.72) brightness(1.14) contrast(.92)"],
+  ["filme","Filme antigo","sepia(.45) contrast(1.1) saturate(.85) brightness(1.03)"],
+  ["inverno","Inverno","saturate(.8) hue-rotate(24deg) brightness(1.1)"],
+  ["verao","Verão","saturate(1.55) brightness(1.1) hue-rotate(-10deg)"]
 ];
 let faceFilter = "oculos-sol", colorFilter = "normal", category = "todos";
+let query = "";
+let favs = new Set(JSON.parse(localStorage.getItem("filtros-favs")||"[]"));
+let recents = JSON.parse(localStorage.getItem("filtros-recentes")||"[]");
+const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 let mode = "idle";            // idle | camera | photo
 let facing = "user", stream = null;
 let photoImg = null;
@@ -179,28 +612,97 @@ let manualPos = {x:.5, y:.42, size:.42, rot:0};
 let lastBlob = null, lastUrl = null;
 
 // ---------- interface: categorias + carrosséis ----------
+function catCount(id){
+  if(id==="todos") return FACE_FILTERS.length-1;
+  if(id==="favoritos") return favs.size;
+  if(id==="recentes") return recents.length;
+  return FACE_FILTERS.filter(f=>f[3]===id).length;
+}
 function buildCats(){
   const cr = $("catRow"); cr.innerHTML = "";
   CATEGORIES.forEach(([id,label])=>{
     const b=document.createElement("button");
-    b.className="chip catchip"+(id===category?" sel":""); b.dataset.id=id; b.textContent=label;
+    b.className="chip catchip"+(id===category?" sel":""); b.dataset.id=id;
+    b.textContent=`${label} (${catCount(id)})`;
     b.onclick=()=>{ category=id; buildCats(); buildFilters(); };
     cr.appendChild(b);
   });
 }
-function buildFilters(){
-  const fr = $("filterRow"); fr.innerHTML = "";
-  FACE_FILTERS
-    .filter(f=>category==="todos" || f[3]===category || f[0]==="nenhum")
-    .forEach(([id,ico,label])=>{
-      const b=document.createElement("button");
-      b.className="filterbtn"+(id===faceFilter?" sel":""); b.dataset.id=id;
-      b.innerHTML=`<span class="ico">${ico}</span>${label}`;
-      b.onclick=()=>{ faceFilter=id;
-        fr.querySelectorAll(".filterbtn").forEach(x=>x.classList.toggle("sel",x.dataset.id===id)); };
-      fr.appendChild(b);
-    });
+let curList=[], shownCount=0, chunkObserver=null;
+const CHUNK=48;
+function currentList(){
+  let list;
+  if(category==="favoritos") list=FACE_FILTERS.filter(f=>favs.has(f[0]));
+  else if(category==="recentes")
+    list=recents.map(id=>FACE_FILTERS.find(f=>f[0]===id)).filter(Boolean);
+  else if(category==="todos") list=FACE_FILTERS.slice();
+  else list=FACE_FILTERS.filter(f=>f[3]===category || f[0]==="nenhum");
+  if(query) list=list.filter(f=>norm(f[2]).includes(query) || norm(f[0]).includes(query));
+  return list;
 }
+function selectFilter(id){
+  faceFilter=id;
+  if(id!=="nenhum"){
+    recents=[id,...recents.filter(x=>x!==id)].slice(0,16);
+    localStorage.setItem("filtros-recentes",JSON.stringify(recents));
+  }
+  $("filterRow").querySelectorAll(".filterbtn").forEach(x=>
+    x.classList.toggle("sel",x.dataset.id===id));
+}
+function appendChunk(){
+  const fr=$("filterRow");
+  const old=fr.querySelector(".morebtn"); if(old) old.remove();
+  const slice=curList.slice(shownCount,shownCount+CHUNK);
+  slice.forEach(([id,ico,label])=>{
+    const b=document.createElement("button");
+    b.className="filterbtn"+(id===faceFilter?" sel":""); b.dataset.id=id;
+    const bg=GEN[id]&&GEN[id].bg?` style="background:${GEN[id].bg}"`:"";
+    const fav=id==="nenhum"?"":`<span class="fav${favs.has(id)?" on":""}" title="Favorito">${favs.has(id)?"❤️":"🤍"}</span>`;
+    b.innerHTML=`<span class="ico"${bg}>${ico}</span><span class="lbl">${label}</span>${fav}`;
+    b.onclick=e=>{
+      if(e.target.classList.contains("fav")){
+        if(favs.has(id)) favs.delete(id); else favs.add(id);
+        localStorage.setItem("filtros-favs",JSON.stringify([...favs]));
+        e.target.textContent=favs.has(id)?"❤️":"🤍";
+        e.target.classList.toggle("on",favs.has(id));
+        buildCats();
+        if(category==="favoritos") buildFilters();
+        return;
+      }
+      selectFilter(id);
+    };
+    fr.appendChild(b);
+  });
+  shownCount+=slice.length;
+  if(shownCount<curList.length){
+    const m=document.createElement("button");
+    m.className="morebtn";
+    m.innerHTML=`<span class="ico">➕</span>Mais ${curList.length-shownCount}`;
+    m.onclick=appendChunk;
+    fr.appendChild(m);
+    if(chunkObserver) chunkObserver.disconnect();
+    chunkObserver=new IntersectionObserver(es=>{
+      if(es.some(e=>e.isIntersecting)) appendChunk();
+    },{root:fr,rootMargin:"0px 240px 0px 0px"});
+    chunkObserver.observe(m);
+  }
+}
+function buildFilters(){
+  const fr=$("filterRow"); fr.innerHTML=""; fr.scrollLeft=0;
+  curList=currentList(); shownCount=0;
+  $("count").textContent=curList.length+(curList.length===1?" filtro":" filtros");
+  if(!curList.length){
+    fr.innerHTML=`<span style="padding:14px 6px;font-size:13.5px">Nada aqui ainda 🙂 `+
+      (category==="favoritos"?"Toque no 🤍 de um filtro para favoritar.":
+       category==="recentes"?"Use um filtro e ele aparece aqui.":"Tente outra busca.")+`</span>`;
+    return;
+  }
+  appendChunk();
+}
+$("search").addEventListener("input",e=>{
+  query=norm(e.target.value.trim());
+  buildFilters();
+});
 function buildColors(){
   const cr = $("colorRow");
   COLOR_FILTERS.forEach(([id,label])=>{
@@ -212,6 +714,7 @@ function buildColors(){
   });
 }
 buildCats(); buildFilters(); buildColors();
+$("startCount").textContent=(FACE_FILTERS.length-1)+" filtros";
 
 let toastTimer=null;
 function toast(msg){
@@ -495,6 +998,670 @@ function drawFilter(c,fp){
     c.bezierCurveTo(X(-.18),Y(mouth.y+.10),X(-.34),Y(mouth.y+.16),X(cheekL.x+.02),Y(.14));
     c.closePath(); c.fillStyle=color; c.fill(); };
   const hatBase=top.y+.10;   // linha onde chapéu/boné assenta (testa real)
+
+  // ---------- peças dos filtros gerados ----------
+  function drawParts(parts){
+    const earY=top.y+.16;
+    const both=fn=>[-1,1].forEach(fn);
+    for(const part of parts){
+      const col=part.color;
+      switch(part.t){
+        case "mane": case "maneRainbow": {
+          const cols=part.t==="maneRainbow"
+            ?["#ef5350","#ffa726","#ffee58","#66bb6a","#42a5f5","#ab47bc"]
+            :["#b97f35","#d99a3d","#a66a24"];
+          for(let i=0;i<16;i++){ const a=i/16*Math.PI*2;
+            ellipse(Math.cos(a)*.60,.12+Math.sin(a)*.62,.20,.20,cols[i%cols.length]); }
+          break; }
+        case "wings": both(s=>{ for(let i=0;i<3;i++){
+            c.save(); c.translate(X(s*(.58+i*.12)),Y(.14+i*.15)); c.rotate(s*(.6-i*.18));
+            c.beginPath(); c.ellipse(0,0,X(.34-i*.05),X(.12),0,0,Math.PI*2);
+            c.fillStyle=col; c.globalAlpha=.92; c.fill(); c.globalAlpha=1;
+            c.strokeStyle="rgba(0,0,0,.18)"; c.lineWidth=X(.02); c.stroke(); c.restore(); }});
+          break;
+        case "shell":
+          c.beginPath(); c.arc(0,Y(earY+.10),X(.62),Math.PI,0); c.closePath();
+          c.fillStyle=col; c.fill();
+          [-.36,0,.36].forEach(dx=>line([[dx,earY-.48],[dx*1.25,earY+.08]],"rgba(0,0,0,.25)",.03));
+          break;
+        case "hood":
+          c.beginPath(); c.ellipse(0,Y(.16),X(.66),X(.78),0,Math.PI*.95,Math.PI*2.05);
+          c.lineTo(X(.58),Y(chin.y+.34)); c.lineTo(X(-.58),Y(chin.y+.34)); c.closePath();
+          c.fillStyle=col; c.fill();
+          c.beginPath(); c.ellipse(0,Y(.14),X(.52),X(.62),0,0,Math.PI*2);
+          c.fillStyle="rgba(0,0,0,.16)"; c.fill();
+          break;
+        case "ghost":
+          c.beginPath();
+          c.moveTo(X(-.62),Y(chin.y+.42));
+          c.quadraticCurveTo(X(-.66),Y(top.y-.30),0,Y(top.y-.42));
+          c.quadraticCurveTo(X(.66),Y(top.y-.30),X(.62),Y(chin.y+.42));
+          for(let i=0;i<5;i++){ const x=.62-(i+.5)*.248;
+            c.quadraticCurveTo(X(x),Y(chin.y+.24),X(.62-(i+1)*.248),Y(chin.y+.42)); }
+          c.closePath(); c.fillStyle="rgba(245,245,245,.96)"; c.fill();
+          ellipse(eL.x,eL.y,.07,.10,"#212121"); ellipse(eR.x,eR.y,.07,.10,"#212121");
+          ellipse(0,mouth.y,.09,.12,"#212121");
+          break;
+        case "wool":
+          for(let i=0;i<11;i++){ const a=Math.PI*(i/10);
+            ellipse(Math.cos(a)*.50,earY-.06-Math.sin(a)*.34,.17,.17,col); }
+          ellipse(0,earY-.42,.20,.17,col);
+          break;
+        case "feathers":
+          for(let i=0;i<9;i++){ const a=Math.PI*(i/8);
+            c.save(); c.translate(X(Math.cos(a)*.50),Y(earY-.04-Math.sin(a)*.30));
+            c.rotate(Math.cos(a)*.7);
+            c.beginPath(); c.ellipse(0,0,X(.09),X(.20),0,0,Math.PI*2);
+            c.fillStyle=col; c.fill(); c.restore(); }
+          break;
+        case "ears": both(s=>{
+          if(part.shape==="pointy"){
+            poly([[s*.48,earY],[s*.54,earY-.50],[s*.08,earY-.20]],col);
+            poly([[s*.42,earY-.06],[s*.46,earY-.38],[s*.20,earY-.17]],part.inner||"#f8bbd0");
+          }else if(part.shape==="elf"){
+            poly([[s*.46,earY+.06],[s*.86,earY-.22],[s*.48,earY-.22]],col);
+            poly([[s*.52,earY],[s*.76,earY-.17],[s*.52,earY-.14]],part.inner||"#ffab91");
+          }else if(part.shape==="round"||part.shape==="big"||part.shape==="small"){
+            const r=part.shape==="big"?.27:part.shape==="small"?.13:.19;
+            ellipse(s*(part.shape==="big"?.56:.44),earY-.24,r,r,col);
+            ellipse(s*(part.shape==="big"?.56:.44),earY-.24,r*.55,r*.55,part.inner||"#f8bbd0");
+          }else if(part.shape==="long"){
+            c.save(); c.translate(X(s*.30),Y(earY-.36)); c.rotate(s*.16);
+            c.beginPath(); c.ellipse(0,0,X(.13),X(.44),0,0,Math.PI*2);
+            c.fillStyle=col; c.fill();
+            c.beginPath(); c.ellipse(0,Y(.03),X(.065),X(.32),0,0,Math.PI*2);
+            c.fillStyle=part.inner||"#f8bbd0"; c.fill(); c.restore();
+          }else if(part.shape==="floppy"){
+            c.save(); c.translate(X(s*.52),Y(earY-.06)); c.rotate(s*.35);
+            c.beginPath(); c.ellipse(0,Y(.18),X(.16),X(.36),0,0,Math.PI*2);
+            c.fillStyle=col; c.fill();
+            c.beginPath(); c.ellipse(0,Y(.20),X(.085),X(.26),0,0,Math.PI*2);
+            c.fillStyle=part.inner||"#8d6e63"; c.fill(); c.restore();
+          }else if(part.shape==="fin"){
+            poly([[s*.50,earY+.12],[s*.78,earY-.16],[s*.52,earY-.30]],col);
+          }
+        }); break;
+        case "mohawk":
+          for(let i=0;i<7;i++){ const t=i/6, x=(t-.5)*.22, y=top.y+.10-Math.sin(t*Math.PI)*.10;
+            poly([[x-.07,y],[x,y-.44],[x+.07,y]],col); }
+          break;
+        case "spikes":
+          for(let i=0;i<7;i++){ const a=Math.PI*(i/6);
+            const x=Math.cos(a)*.52, y=earY-.02-Math.sin(a)*.34;
+            poly([[x-.08,y+.06],[x,y-.20],[x+.08,y+.06]],col); }
+          break;
+        case "horn":
+          poly([[-.09,top.y+.02],[0,top.y-.58],[.09,top.y+.02]],col,"rgba(0,0,0,.15)",.02);
+          line([[-.06,top.y-.16],[.06,top.y-.24]],"rgba(0,0,0,.2)",.025);
+          line([[-.04,top.y-.32],[.04,top.y-.40]],"rgba(0,0,0,.2)",.025);
+          break;
+        case "horns": both(s=>{
+          c.beginPath();
+          c.moveTo(X(s*.36),Y(earY));
+          c.quadraticCurveTo(X(s*.58),Y(earY-.36),X(s*.44),Y(earY-.56));
+          c.quadraticCurveTo(X(s*.32),Y(earY-.32),X(s*.16),Y(earY-.04));
+          c.closePath(); c.fillStyle=col; c.fill(); });
+          break;
+        case "antlers": case "antlersBig": both(s=>{
+          const big=part.t==="antlersBig"?1.35:1;
+          line([[s*.30,earY-.06],[s*.52*big,earY-.62*big]],col,.055);
+          line([[s*.40,earY-.32],[s*.66*big,earY-.44*big]],col,.04);
+          line([[s*.47,earY-.48],[s*.44,earY-.78*big]],col,.04);
+          line([[s*.52*big,earY-.62*big],[s*.72*big,earY-.72*big]],col,.035);
+          if(big>1) ellipse(s*.58,earY-.55,.20,.13,col);
+        }); break;
+        case "ossicones": both(s=>{
+          line([[s*.24,earY-.08],[s*.28,earY-.40]],col,.06);
+          ellipse(s*.28,earY-.44,.075,.075,"#6d4c41"); });
+          break;
+        case "antennae": both(s=>{
+          c.beginPath(); c.moveTo(X(s*.20),Y(top.y+.12));
+          c.quadraticCurveTo(X(s*.34),Y(top.y-.30),X(s*.46),Y(top.y-.42));
+          c.strokeStyle=col; c.lineWidth=X(.04); c.stroke();
+          ellipse(s*.48,top.y-.46,.08,.08,col); });
+          break;
+        case "crest":
+          for(let i=-2;i<=2;i++) line([[i*.07,top.y+.02],[i*.11,top.y-.34]],col,.04),
+            ellipse(i*.11,top.y-.38,.05,.05,col);
+          break;
+        case "comb":
+          [-.14,0,.14].forEach((dx,i)=>ellipse(dx,top.y-.10-(i===1?.08:0),.11,.15,col));
+          ellipse(0,chin.y-.06,.07,.12,col);
+          break;
+        case "tufts": both(s=>line([[s*.48,earY-.44],[s*.56,earY-.72]],col,.035)); break;
+        case "paint": drawPaint(part.pattern,col); break;
+        case "cheeks":
+          ellipse(cheekL.x+.17,mouth.y-.12,.13,.085,col);
+          ellipse(cheekR.x-.17,mouth.y-.12,.13,.085,col);
+          break;
+        case "frogEyes": both(s=>{
+          ellipse(s*.26,top.y+.02,.15,.15,"#66bb6a");
+          ellipse(s*.26,top.y+.02,.10,.10,"#ffffff");
+          ellipse(s*.26,top.y+.02,.05,.06,"#212121"); });
+          break;
+        case "owlEyes": [eL,eR].forEach(e=>{
+          ellipse(e.x,e.y,.17,.17,"#fff8e1","#5d4037",.03);
+          ellipse(e.x,e.y,.075,.09,col);
+          ellipse(e.x,e.y,.035,.045,"#212121"); });
+          break;
+        case "gills": both(s=>{ for(let i=0;i<3;i++)
+          line([[s*(.34+i*.07),mouth.y-.22],[s*(.38+i*.07),mouth.y+.10]],col,.03); });
+          break;
+        case "tentacles":
+          for(let i=0;i<6;i++){ const x=-.45+i*.18;
+            c.beginPath(); c.moveTo(X(x),Y(chin.y+.06));
+            c.quadraticCurveTo(X(x+.10),Y(chin.y+.34),X(x-.04),Y(chin.y+.52));
+            c.strokeStyle=col; c.lineWidth=X(.09); c.stroke(); }
+          break;
+        case "claws": both(s=>{
+          ellipse(s*.66,mouth.y+.16,.17,.14,col);
+          poly([[s*.66,mouth.y+.02],[s*.88,mouth.y-.10],[s*.80,mouth.y+.16]],col); });
+          break;
+        case "spiderLegs": both(s=>{ for(let i=0;i<4;i++)
+          line([[s*.48,-.18+i*.20],[s*.86,-.38+i*.30]],col,.04); });
+          break;
+        case "starFace": star(0,.14,.78,col);
+          ellipse(eL.x,eL.y,.045,.06,"#212121"); ellipse(eR.x,eR.y,.045,.06,"#212121");
+          c.beginPath(); c.arc(0,Y(mouth.y-.08),X(.16),.15*Math.PI,.85*Math.PI);
+          c.strokeStyle="#212121"; c.lineWidth=X(.04); c.stroke();
+          break;
+        case "spout":
+          [-.16,0,.16].forEach(dx=>{
+            c.beginPath(); c.moveTo(0,Y(top.y+.02));
+            c.quadraticCurveTo(X(dx),Y(top.y-.42),X(dx*1.8),Y(top.y-.30));
+            c.strokeStyle=col; c.lineWidth=X(.045); c.stroke(); });
+          break;
+        case "muzzle":
+          ellipse(0,mouth.y+.02,.21,.16,col);
+          if(part.nose) ellipse(0,mouth.y-.09,.09,.065,part.nose);
+          line([[0,mouth.y-.03],[0,mouth.y+.06]],"rgba(0,0,0,.45)",.025);
+          if(part.teeth){ poly([[-.13,mouth.y+.08],[-.05,mouth.y+.08],[-.09,mouth.y+.22]],"#fff");
+            poly([[.05,mouth.y+.08],[.13,mouth.y+.08],[.09,mouth.y+.22]],"#fff"); }
+          if(part.tongue) ellipse(.09,mouth.y+.17,.07,.13,"#ef9a9a");
+          break;
+        case "nose":
+          if(part.shape==="big"){
+            ellipse(nose.x,nose.y+.04,.135,.135,col);
+            ellipse(nose.x-.045,nose.y-.01,.04,.04,"rgba(255,255,255,.75)");
+          }else ellipse(nose.x,nose.y+.05,.06,.045,col);
+          break;
+        case "snout":
+          ellipse(0,mouth.y-.02,.17,.13,col,"rgba(0,0,0,.15)",.02);
+          ellipse(-.06,mouth.y-.02,.032,.05,"rgba(0,0,0,.5)");
+          ellipse(.06,mouth.y-.02,.032,.05,"rgba(0,0,0,.5)");
+          break;
+        case "beak": case "beakFlat": case "beakHook": case "beakBig": {
+          const y=nose.y+.06;
+          if(part.t==="beakFlat"){
+            ellipse(0,y+.05,.24,.11,col);
+            line([[-.22,y+.05],[.22,y+.05]],"rgba(0,0,0,.25)",.025);
+          }else if(part.t==="beakBig"){
+            poly([[-.10,y-.12],[.34,y+.02],[.10,y+.30],[-.10,y+.18]],col);
+            poly([[-.10,y+.16],[.10,y+.30],[-.02,y+.40]],"#fdd835");
+          }else if(part.t==="beakHook"){
+            c.beginPath(); c.moveTo(X(-.13),Y(y-.10));
+            c.quadraticCurveTo(X(.16),Y(y-.06),X(.10),Y(y+.20));
+            c.quadraticCurveTo(X(.02),Y(y+.10),X(-.05),Y(y+.24));
+            c.quadraticCurveTo(X(-.14),Y(y+.08),X(-.13),Y(y-.10));
+            c.closePath(); c.fillStyle=col; c.fill();
+          }else{
+            poly([[-.14,y-.06],[.14,y-.06],[0,y+.22]],col);
+            poly([[-.09,y+.10],[.09,y+.10],[0,y+.26]],"rgba(0,0,0,.18)");
+          }
+          break; }
+        case "trunk":
+          c.beginPath(); c.moveTo(0,Y(nose.y-.02));
+          c.bezierCurveTo(X(.05),Y(mouth.y+.22),X(-.14),Y(chin.y+.18),X(-.20),Y(chin.y+.44));
+          c.strokeStyle=col; c.lineWidth=X(.17); c.stroke();
+          c.beginPath(); c.moveTo(0,Y(nose.y-.02));
+          c.bezierCurveTo(X(.05),Y(mouth.y+.22),X(-.14),Y(chin.y+.18),X(-.20),Y(chin.y+.44));
+          c.strokeStyle="rgba(255,255,255,.35)"; c.lineWidth=X(.05); c.stroke();
+          break;
+        case "tongueFork":
+          line([[0,mouth.y+.04],[0,mouth.y+.30]],col,.035);
+          line([[0,mouth.y+.30],[-.09,mouth.y+.42]],col,.03);
+          line([[0,mouth.y+.30],[.09,mouth.y+.42]],col,.03);
+          break;
+        case "tongueColor":
+          c.beginPath(); c.ellipse(0,Y(mouth.y+.02),X(.15),X(.07),0,0,Math.PI);
+          c.fillStyle="#6d1b1b"; c.fill();
+          c.beginPath();
+          c.moveTo(X(-.09),Y(mouth.y+.03));
+          c.bezierCurveTo(X(-.10),Y(mouth.y+.30),X(-.05),Y(mouth.y+.42),0,Y(mouth.y+.42));
+          c.bezierCurveTo(X(.05),Y(mouth.y+.42),X(.10),Y(mouth.y+.30),X(.09),Y(mouth.y+.03));
+          c.closePath(); c.fillStyle=col; c.fill();
+          break;
+        case "fangs": {
+          const w=Math.max(.16,(mouthR.x-mouthL.x)/2), y=mouth.y+.02;
+          c.beginPath(); c.ellipse(0,Y(y),X(w),X(.11),0,0,Math.PI);
+          c.fillStyle="#4a0e0e"; c.fill();
+          poly([[-w*.72,y],[-w*.42,y],[-w*.58,y+.20]],"#fff");
+          poly([[w*.42,y],[w*.72,y],[w*.58,y+.20]],"#fff");
+          break; }
+        case "bunnyTeeth":
+          roundRect(-.075,mouth.y+.02,.15,.17,.03,"#fff","#b0bec5",.02);
+          line([[0,mouth.y+.02],[0,mouth.y+.19]],"#b0bec5",.02);
+          break;
+        case "beardGoat":
+          poly([[-.13,chin.y-.04],[.13,chin.y-.04],[0,chin.y+.46]],col);
+          break;
+        case "whiskers": both(s=>{ for(let i=-1;i<=1;i++)
+          line([[s*.10,nose.y+.10+i*.035],[s*.56,nose.y+.04+i*.09]],col,.016); });
+          break;
+        case "bow": {
+          const x=.34, y=top.y+.02;
+          poly([[x,y],[x-.34,y-.20],[x-.34,y+.20]],col,"rgba(0,0,0,.2)",.025);
+          poly([[x,y],[x+.34,y-.20],[x+.34,y+.20]],col,"rgba(0,0,0,.2)",.025);
+          ellipse(x,y,.09,.11,col);
+          ellipse(x-.20,y-.06,.035,.035,"rgba(255,255,255,.7)");
+          ellipse(x+.20,y-.06,.035,.035,"rgba(255,255,255,.7)");
+          break; }
+        case "glasses": drawGlasses(part.shape,col,part.lens); break;
+        case "monocle":
+          ellipse(eR.x,eR.y,.20,.20,"rgba(180,220,255,.18)",col,.04);
+          line([[eR.x+.14,eR.y+.16],[.44,chin.y+.10]],col,.025);
+          break;
+        case "googly": [eL,eR].forEach(e=>{
+          ellipse(e.x,e.y,.16,.16,"#ffffff","#b0bec5",.025);
+          ellipse(e.x+.05,e.y-.04,.06,.06,"#212121"); });
+          break;
+        case "starEyes": [eL,eR].forEach(e=>star(e.x,e.y,.17,col)); break;
+        case "spiralEyes": [eL,eR].forEach(e=>{
+          c.beginPath();
+          for(let i=0;i<=40;i++){ const a=i/40*Math.PI*5, r=.015+i/40*.13;
+            const px=e.x+Math.cos(a)*r, py=e.y+Math.sin(a)*r;
+            i?c.lineTo(X(px),Y(py)):c.moveTo(X(px),Y(py)); }
+          c.strokeStyle=col; c.lineWidth=X(.028); c.stroke(); });
+          break;
+        case "mask": drawMask(col,part.accent); break;
+        case "ninja":
+          c.beginPath(); c.ellipse(0,Y(.14),X(.64),X(.76),0,0,Math.PI*2);
+          c.fillStyle=col; c.fill();
+          roundRect(-.46,eL.y-.15,.92,.30,.14,"#ffccbc");
+          ellipse(eL.x,eL.y,.05,.035,"#212121"); ellipse(eR.x,eR.y,.05,.035,"#212121");
+          line([[-.50,top.y+.06],[.50,top.y+.06]],"#c62828",.07);
+          break;
+        case "hat": drawHat(part.shape,col,part.accent); break;
+        case "mustache": mustache(mouth.y-.10,.44,col,.12); break;
+        case "beard": beardShape(col,.44); break;
+        case "makeup":
+          [eL,eR].forEach(e=>ellipse(e.x,e.y-.13,.15,.07,col));
+          ellipse(cheekL.x+.17,mouth.y-.12,.13,.085,col+"88");
+          ellipse(cheekR.x-.17,mouth.y-.12,.13,.085,col+"88");
+          ellipse(0,mouth.y,.13,.055,col);
+          break;
+        case "flowerCrown": {
+          const cols=[col,"#ffffff","#ffd54f",col,"#f8bbd0",col,"#ffffff"];
+          for(let i=0;i<7;i++){ const a=Math.PI*(i/6);
+            flower(Math.cos(a)*.52,top.y+.14-Math.sin(a)*.22,.105,cols[i]); }
+          break; }
+        case "earrings": both(s=>{
+          ellipse(s*.56,mouth.y-.16,.045,.045,col);
+          ellipse(s*.56,mouth.y-.02,.055,.085,col); });
+          break;
+        case "necklace": case "lei": {
+          const n=part.t==="lei"?11:9;
+          for(let i=0;i<n;i++){ const a=Math.PI*(i/(n-1));
+            const x=Math.cos(a)*.40, y=chin.y+.10+Math.sin(a)*.30;
+            if(part.t==="lei") flower(x,y,.075,i%2?col:"#ffd54f");
+            else ellipse(x,y,.045,.045,col,"rgba(0,0,0,.15)",.015); }
+          break; }
+        case "bowtie": {
+          const y=chin.y+.18;
+          poly([[0,y],[-.30,y-.13],[-.30,y+.13]],col,"rgba(0,0,0,.2)",.025);
+          poly([[0,y],[.30,y-.13],[.30,y+.13]],col,"rgba(0,0,0,.2)",.025);
+          ellipse(0,y,.075,.09,col);
+          break; }
+        case "tie": {
+          const y=chin.y+.12;
+          poly([[-.07,y],[.07,y],[.05,y+.16],[-.05,y+.16]],col);
+          poly([[-.05,y+.16],[.05,y+.16],[.09,y+.52],[0,y+.64],[-.09,y+.52]],col);
+          break; }
+        case "medal":
+          line([[-.22,chin.y+.08],[0,chin.y+.44]],"#c62828",.07);
+          line([[.22,chin.y+.08],[0,chin.y+.44]],"#1565c0",.07);
+          ellipse(0,chin.y+.56,.15,.15,col,"rgba(0,0,0,.25)",.03);
+          star(0,chin.y+.56,.09,"rgba(0,0,0,.35)");
+          break;
+        case "headMirror":
+          line([[-.48,top.y+.16],[.48,top.y+.16]],"#5d4037",.07);
+          ellipse(0,top.y+.16,.13,.13,"#cfd8dc","#78909c",.03);
+          ellipse(0,top.y+.16,.04,.04,"#37474f");
+          break;
+        case "maskMed":
+          roundRect(-.34,nose.y+.02,.68,.34,.10,col,"rgba(0,0,0,.15)",.02);
+          line([[-.34,nose.y+.08],[cheekL.x,mouth.y-.24]],"#eceff1",.025);
+          line([[.34,nose.y+.08],[cheekR.x,mouth.y-.24]],"#eceff1",.025);
+          break;
+        case "mouthguard":
+          roundRect(-.17,mouth.y-.05,.34,.14,.06,col,"rgba(0,0,0,.25)",.02);
+          break;
+        case "brows": [browL,browR].forEach((b,i)=>{
+          line([[b.x-.16,b.y],[b.x+.16,b.y-(i?-.04:.04)]],col,.09); });
+          break;
+        case "unibrow":
+          line([[browL.x-.16,browL.y],[browR.x+.16,browR.y]],col,.10);
+          break;
+        case "afro":
+          for(let i=0;i<14;i++){ const a=Math.PI*(i/13);
+            ellipse(Math.cos(a)*.56,earY-.10-Math.sin(a)*.42,.24,.24,col); }
+          ellipse(0,earY-.56,.30,.26,col);
+          break;
+        case "hairColor": case "rainbowHair": {
+          const cols=part.t==="rainbowHair"
+            ?["#ef5350","#ffa726","#ffee58","#66bb6a","#42a5f5","#ab47bc"]:[col];
+          for(let i=0;i<12;i++){ const a=Math.PI*(i/11);
+            ellipse(Math.cos(a)*.54,earY-.06-Math.sin(a)*.36,.20,.20,cols[i%cols.length]); }
+          break; }
+        case "halo":
+          c.save(); c.shadowColor=col; c.shadowBlur=X(.12);
+          c.beginPath(); c.ellipse(0,Y(top.y-.32),X(.42),X(.13),0,0,Math.PI*2);
+          c.strokeStyle=col; c.lineWidth=X(.075); c.stroke(); c.restore();
+          break;
+        case "treeHat":
+          poly([[-.52,top.y+.16],[.52,top.y+.16],[0,top.y-.78]],col);
+          [[-.28,top.y-.08,"#e53935"],[.22,top.y-.20,"#ffd400"],[0,top.y-.42,"#42a5f5"],
+           [-.12,top.y-.30,"#ec407a"],[.30,top.y+.02,"#ffd400"]].forEach(p=>ellipse(p[0],p[1],.055,.055,p[2]));
+          star(0,top.y-.84,.11,"#ffd400");
+          break;
+        case "cakeHat":
+          roundRect(-.34,top.y-.34,.68,.36,.05,col);
+          roundRect(-.34,top.y-.40,.68,.12,.05,"#ffffff");
+          [-.18,0,.18].forEach(dx=>{ line([[dx,top.y-.40],[dx,top.y-.62]],"#42a5f5",.035);
+            ellipse(dx,top.y-.68,.035,.06,"#ffb300"); });
+          break;
+        case "candleHat":
+          roundRect(-.11,top.y-.62,.22,.64,.04,col);
+          ellipse(0,top.y-.74,.07,.12,"#ffb300");
+          ellipse(0,top.y-.72,.035,.07,"#fff176");
+          break;
+        case "monsterEye":
+          ellipse(0,top.y+.02,.20,.20,"#ffffff","rgba(0,0,0,.2)",.025);
+          ellipse(0,top.y+.02,.11,.11,col);
+          ellipse(0,top.y+.02,.05,.05,"#212121");
+          break;
+        case "frame": drawFrame(part.color); break;
+      }
+    }
+  }
+  function drawPaint(pattern,col){
+    if(pattern==="stripes"){
+      [-.30,-.12,.06].forEach(dy=>line([[-.34,top.y+.28+dy],[.34,top.y+.28+dy]],col,.045));
+      [-1,1].forEach(s=>{ line([[s*.30,mouth.y-.26],[s*.50,mouth.y-.18]],col,.04);
+        line([[s*.30,mouth.y-.08],[s*.50,mouth.y-.02]],col,.04); });
+    }else if(pattern==="spots"){
+      [[-.34,-.30],[.30,-.36],[0,-.18],[-.44,.06],[.44,.02],[-.28,.34],[.30,.38],[.12,-.44]]
+      .forEach((p,i)=>ellipse(p[0],p[1]<0?top.y+.62+p[1]:mouth.y+p[1]-.30,
+        .05+(i%3)*.02,.045+(i%2)*.02,col));
+    }else if(pattern==="maskband"){
+      roundRect(-.52,eL.y-.17,1.04,.34,.16,col);
+      [eL,eR].forEach(e=>ellipse(e.x,e.y,.11,.085,"#ffffff"));
+    }else if(pattern==="eyepatch"){
+      [eL,eR].forEach(e=>ellipse(e.x,e.y,.15,.17,col));
+    }else if(pattern==="cheekTint"){
+      ellipse(cheekL.x+.17,mouth.y-.12,.15,.11,col);
+      ellipse(cheekR.x-.17,mouth.y-.12,.15,.11,col);
+      ellipse(0,top.y+.30,.42,.20,col);
+    }else if(pattern==="freckles"){
+      c.fillStyle=col;
+      [[-.24,-.02],[-.16,.03],[-.30,.04],[.24,-.02],[.16,.03],[.30,.04],
+       [-.06,.10],[.06,.10],[0,.13],[-.36,-.06],[.36,-.06]].forEach(p=>{
+        c.beginPath(); c.arc(X(p[0]),Y(mouth.y+p[1]-.12),X(.016),0,Math.PI*2); c.fill(); });
+    }else if(pattern==="stars"){
+      star(cheekR.x-.18,mouth.y-.14,.11,col); star(cheekL.x+.20,mouth.y-.22,.07,col);
+      star(.30,top.y+.26,.06,col); star(-.34,mouth.y+.10,.055,col);
+    }else if(pattern==="hearts"){
+      heart(cheekR.x-.18,mouth.y-.14,.09,col); heart(cheekL.x+.20,mouth.y-.20,.065,col);
+      heart(.32,top.y+.24,.055,col);
+    }else if(pattern==="butterflyPaint"){
+      [-1,1].forEach(s=>{
+        ellipse(s*.34,mouth.y-.20,.13,.09,col,null,0,s*.5);
+        ellipse(s*.32,mouth.y-.04,.10,.075,col,null,0,-s*.4); });
+      ellipse(0,mouth.y-.12,.03,.11,"#212121");
+    }else if(pattern==="flag"){
+      roundRect(cheekL.x+.04,mouth.y-.26,.30,.20,.03,"#43a047");
+      poly([[cheekL.x+.19,mouth.y-.24],[cheekL.x+.30,mouth.y-.16],
+            [cheekL.x+.19,mouth.y-.08],[cheekL.x+.08,mouth.y-.16]],"#fdd835");
+      roundRect(cheekR.x-.34,mouth.y-.26,.30,.20,.03,"#43a047");
+      poly([[cheekR.x-.19,mouth.y-.24],[cheekR.x-.08,mouth.y-.16],
+            [cheekR.x-.19,mouth.y-.08],[cheekR.x-.30,mouth.y-.16]],"#fdd835");
+    }else if(pattern==="clown"||pattern==="clownMouth"){
+      if(pattern==="clown") ellipse(0,.16,.54,.66,"rgba(255,255,255,.92)");
+      c.beginPath(); c.arc(0,Y(mouth.y-.08),X(.30),.12*Math.PI,.88*Math.PI);
+      c.strokeStyle="#e53935"; c.lineWidth=X(.075); c.stroke();
+      [eL,eR].forEach(e=>{ star(e.x,e.y-.20,.07,"#1e88e5"); });
+    }else if(pattern==="skull"||pattern==="skullMex"){
+      ellipse(0,.14,.53,.65,col);
+      [eL,eR].forEach(e=>ellipse(e.x,e.y,.14,.16,"#212121"));
+      poly([[0,nose.y-.04],[.07,nose.y+.12],[-.07,nose.y+.12]],"#212121");
+      roundRect(-.22,mouth.y-.02,.44,.20,.04,"#212121");
+      [-.15,-.05,.05,.15].forEach(dx=>line([[dx,mouth.y-.02],[dx,mouth.y+.18]],col,.028));
+      if(pattern==="skullMex"){
+        [eL,eR].forEach(e=>{ for(let i=0;i<8;i++){ const a=i/8*Math.PI*2;
+          ellipse(e.x+Math.cos(a)*.19,e.y+Math.sin(a)*.21,.035,.035,
+            ["#e53935","#fb8c00","#fdd835","#43a047"][i%4]); }});
+        flower(0,top.y+.22,.09,"#ec407a");
+        heart(cheekL.x+.18,mouth.y-.18,.06,"#e53935");
+        heart(cheekR.x-.18,mouth.y-.18,.06,"#1e88e5");
+      }
+    }else if(pattern==="pumpkin"){
+      ellipse(0,.14,.56,.64,col);
+      [-.34,-.17,0,.17,.34].forEach(dx=>{
+        c.beginPath(); c.ellipse(X(dx),Y(.14),X(.16),X(.62),0,0,Math.PI*2);
+        c.strokeStyle="rgba(0,0,0,.18)"; c.lineWidth=X(.025); c.stroke(); });
+      roundRect(-.06,top.y-.34,.12,.24,.04,"#2e7d32");
+      [eL,eR].forEach(e=>poly([[e.x-.11,e.y+.08],[e.x+.11,e.y+.08],[e.x,e.y-.12]],"#212121"));
+      c.beginPath(); c.arc(0,Y(mouth.y-.16),X(.32),.1*Math.PI,.9*Math.PI);
+      c.strokeStyle="#212121"; c.lineWidth=X(.09); c.stroke();
+    }else if(pattern==="mummy"){
+      ellipse(0,.14,.55,.67,col);
+      for(let i=0;i<6;i++){ const y=top.y+.18+i*.22;
+        line([[-.52,y],[.52,y+.10]],"rgba(120,100,80,.55)",.09); }
+      [eL,eR].forEach(e=>ellipse(e.x,e.y,.10,.075,"#212121"));
+    }else if(pattern==="zombie"||pattern==="franken"){
+      ellipse(0,.14,.54,.66,col+"cc");
+      line([[-.34,top.y+.30],[.10,top.y+.30]],"#212121",.03);
+      [-.26,-.10,.02].forEach(dx=>line([[dx,top.y+.24],[dx,top.y+.36]],"#212121",.025));
+      if(pattern==="franken"){
+        roundRect(-.52,top.y+.10,1.04,.16,.03,"#212121");
+        [-1,1].forEach(s=>roundRect(s*.62-.05,mouth.y-.06,.10,.12,.02,"#b0bec5"));
+      }
+    }else if(pattern==="web"){
+      for(let i=0;i<8;i++){ const a=i/8*Math.PI*2;
+        line([[0,.10],[Math.cos(a)*.72,.10+Math.sin(a)*.78]],col,.022); }
+      [.22,.42,.62].forEach(r=>{
+        c.beginPath(); c.ellipse(0,Y(.10),X(r),X(r*1.08),0,0,Math.PI*2);
+        c.strokeStyle=col; c.lineWidth=X(.02); c.stroke(); });
+    }else if(pattern==="confetti"){
+      const cols=["#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#ab47bc"];
+      for(let i=0;i<26;i++){
+        const a=i*2.399, r=.58+(i%5)*.09;
+        const x=Math.cos(a)*r, y=.10+Math.sin(a)*r*1.12;
+        c.save(); c.translate(X(x),Y(y)); c.rotate(a);
+        c.fillStyle=cols[i%cols.length]; c.fillRect(X(-.045),Y(-.018),X(.09),Y(.036));
+        c.restore(); }
+    }
+  }
+  function drawGlasses(shape,color,lens){
+    const frame=color;
+    if(shape==="shield"||shape==="swim"){
+      roundRect(eL.x-.26,eL.y-.15,(eR.x-eL.x)+.52,.32,.12,lens,frame,.045);
+      line([[eL.x-.26,eL.y-.06],[-.58,-.10]],frame,.05);
+      line([[eR.x+.26,eR.y-.06],[.58,-.10]],frame,.05);
+      [eL,eR].forEach(shine);
+      return;
+    }
+    glasses(e=>{
+      if(shape==="round") ellipse(e.x,e.y,.20,.20,lens,frame,.045);
+      else if(shape==="star") star(e.x,e.y,.23,lens);
+      else if(shape==="heart") heart(e.x,e.y-.02,.21,lens);
+      else roundRect(e.x-.21,e.y-.14,.42,.30,.09,lens,frame,.045);
+    },frame);
+    [eL,eR].forEach(shine);
+  }
+  function drawMask(color,accent){
+    c.beginPath();
+    c.moveTo(X(-.56),Y(-.24));
+    c.quadraticCurveTo(0,Y(-.46),X(.56),Y(-.24));
+    c.quadraticCurveTo(X(.52),Y(.24),X(.20),Y(.17));
+    c.quadraticCurveTo(0,Y(nose.y+.03),X(-.20),Y(.17));
+    c.quadraticCurveTo(X(-.52),Y(.24),X(-.56),Y(-.24));
+    c.closePath(); c.fillStyle=color; c.fill();
+    c.strokeStyle=accent||"#ffd400"; c.lineWidth=X(.03); c.stroke();
+    [eL,eR].forEach(e=>ellipse(e.x,e.y,.135,.085,"#ffffff"));
+    ellipse(0,-.32,.095,.095,accent||"#ffd400");
+    star(0,-.32,.07,color);
+  }
+  function drawFrame(kind){
+    const cols={hearts:"#ec407a",stars:"#ffd400",flowers:"#ec407a",christmas:"#2e7d32"};
+    for(let i=0;i<18;i++){
+      const a=i/18*Math.PI*2;
+      const x=Math.cos(a)*.78, y=.12+Math.sin(a)*.92;
+      if(kind==="hearts") heart(x,y,.075,cols[kind]);
+      else if(kind==="stars") star(x,y,.085,cols[kind]);
+      else if(kind==="flowers") flower(x,y,.07,i%2?"#ec407a":"#ffa726");
+      else if(i%3===0) star(x,y,.08,"#ffd400");
+      else ellipse(x,y,.06,.06,i%3===1?"#c62828":"#2e7d32");
+    }
+  }
+  function drawHat(shape,color,accent){
+    const y=hatBase, earY=top.y+.16;
+    if(shape==="cap"){
+      c.beginPath(); c.arc(0,Y(y),X(.54),Math.PI,0); c.closePath();
+      c.fillStyle=color; c.fill();
+      c.beginPath(); c.ellipse(0,Y(y+.02),X(.72),X(.13),0,0,Math.PI);
+      c.fillStyle=color; c.fill();
+      c.beginPath(); c.ellipse(0,Y(y+.02),X(.72),X(.13),0,0,Math.PI);
+      c.fillStyle="rgba(0,0,0,.18)"; c.fill();
+      ellipse(0,y-.54,.07,.05,color); star(0,y-.27,.11,accent||"#fff");
+    }else if(shape==="beanie"){
+      c.beginPath(); c.arc(0,Y(y+.02),X(.55),Math.PI,0); c.closePath();
+      c.fillStyle=color; c.fill();
+      roundRect(-.56,y-.06,1.12,.16,.07,accent||"#ffffff");
+      ellipse(0,y-.60,.11,.11,accent||"#ffffff");
+    }else if(shape==="party"){
+      poly([[-.34,y+.04],[.34,y+.04],[.06,y-.78]],color);
+      [-.12,.08].forEach((dx,i)=>ellipse(dx,y-.24-i*.24,.06,.06,accent||"#ffd400"));
+      ellipse(.06,y-.84,.09,.09,accent||"#ffd400");
+    }else if(shape==="top"){
+      ellipse(0,y,.78,.14,color);
+      roundRect(-.40,y-.62,.80,.64,.05,color);
+      roundRect(-.40,y-.20,.80,.18,.02,accent||"#c62828");
+    }else if(shape==="wide"){
+      ellipse(0,y,.86,.17,color,"rgba(0,0,0,.2)",.025);
+      c.beginPath(); c.arc(0,Y(y),X(.46),Math.PI,0); c.closePath();
+      c.fillStyle=color; c.fill();
+      roundRect(-.46,y-.12,.92,.12,.03,accent||"#2e7d32");
+    }else if(shape==="cowboy"){
+      c.beginPath();
+      c.moveTo(X(-.84),Y(y-.10));
+      c.quadraticCurveTo(X(-.45),Y(y+.14),0,Y(y+.10));
+      c.quadraticCurveTo(X(.45),Y(y+.14),X(.84),Y(y-.10));
+      c.quadraticCurveTo(X(.45),Y(y-.02),0,Y(y-.04));
+      c.quadraticCurveTo(X(-.45),Y(y-.02),X(-.84),Y(y-.10));
+      c.closePath(); c.fillStyle=color; c.fill();
+      c.beginPath();
+      c.moveTo(X(-.42),Y(y)); c.quadraticCurveTo(X(-.44),Y(y-.52),X(-.16),Y(y-.54));
+      c.quadraticCurveTo(0,Y(y-.40),X(.16),Y(y-.54));
+      c.quadraticCurveTo(X(.44),Y(y-.52),X(.42),Y(y));
+      c.closePath(); c.fillStyle=color; c.fill();
+      roundRect(-.43,y-.13,.86,.12,.03,"rgba(0,0,0,.45)");
+      ellipse(0,y-.07,.07,.05,accent||"#ffd54f");
+    }else if(shape==="helmet"||shape==="bike"||shape==="football"||shape==="swimcap"){
+      const yy=y+.04;
+      c.beginPath(); c.arc(0,Y(yy),X(.58),Math.PI,0); c.closePath();
+      c.fillStyle=color; c.fill();
+      if(shape==="bike") [-.28,0,.28].forEach(dx=>
+        line([[dx,yy-.52],[dx*1.3,yy-.04]],"rgba(0,0,0,.35)",.07));
+      if(shape==="football"){
+        roundRect(-.07,yy-.58,.14,.56,.05,accent||"#fff");
+        [-1,1].forEach(s=>line([[s*.30,yy+.02],[s*.30,chin.y-.06]],"#eceff1",.035));
+        line([[-.30,chin.y-.06],[.30,chin.y-.06]],"#eceff1",.035);
+      }else if(shape!=="swimcap"){
+        roundRect(-.16,yy-.62,.32,.16,.06,color);
+        ellipse(0,yy+.03,.74,.11,color);
+      }
+    }else if(shape==="fire"){
+      c.beginPath(); c.arc(0,Y(y),X(.56),Math.PI,0); c.closePath();
+      c.fillStyle=color; c.fill();
+      ellipse(0,y+.04,.86,.14,color);
+      roundRect(-.14,y-.52,.28,.34,.06,accent||"#fdd835");
+      star(0,y-.35,.09,color);
+    }else if(shape==="police"){
+      c.beginPath(); c.arc(0,Y(y),X(.54),Math.PI,0); c.closePath();
+      c.fillStyle=color; c.fill();
+      roundRect(-.54,y-.10,1.08,.13,.05,color);
+      c.beginPath(); c.ellipse(0,Y(y+.04),X(.62),X(.11),0,0,Math.PI);
+      c.fillStyle="#212121"; c.fill();
+      ellipse(0,y-.30,.09,.11,accent||"#ffd400");
+      star(0,y-.30,.065,color);
+    }else if(shape==="chef"){
+      roundRect(-.42,y-.30,.84,.34,.06,"#ffffff","#cfd8dc",.02);
+      [-.30,0,.30].forEach(dx=>ellipse(dx,y-.42,.24,.22,"#ffffff","#cfd8dc",.02));
+      ellipse(0,y-.58,.26,.20,"#ffffff");
+    }else if(shape==="nurse"){
+      c.beginPath(); c.arc(0,Y(y+.06),X(.50),Math.PI,0); c.closePath();
+      c.fillStyle="#ffffff"; c.fill(); c.strokeStyle="#cfd8dc"; c.lineWidth=X(.02); c.stroke();
+      roundRect(-.045,y-.34,.09,.26,.02,"#e53935");
+      roundRect(-.13,y-.255,.26,.09,.02,"#e53935");
+    }else if(shape==="astronaut"){
+      c.beginPath(); c.ellipse(0,Y(.14),X(.68),X(.78),0,0,Math.PI*2);
+      c.fillStyle="rgba(179,229,252,.20)"; c.fill();
+      c.strokeStyle=color; c.lineWidth=X(.11); c.stroke();
+      ellipse(-.42,top.y-.18,.16,.07,"rgba(255,255,255,.65)",null,0,-.6);
+      roundRect(-.30,chin.y+.34,.60,.20,.06,color);
+      ellipse(-.14,chin.y+.44,.05,.05,"#e53935");
+      ellipse(.02,chin.y+.44,.05,.05,"#43a047");
+      ellipse(.18,chin.y+.44,.05,.05,"#1e88e5");
+    }else if(shape==="witch"){
+      ellipse(0,y,.82,.15,color);
+      c.beginPath();
+      c.moveTo(X(-.40),Y(y));
+      c.quadraticCurveTo(X(-.30),Y(y-.62),X(.22),Y(y-.92));
+      c.quadraticCurveTo(X(.02),Y(y-.52),X(.40),Y(y));
+      c.closePath(); c.fillStyle=color; c.fill();
+      roundRect(-.42,y-.14,.84,.13,.03,accent||"#76ff03");
+      roundRect(-.08,y-.16,.16,.17,.02,"#ffd54f");
+    }else if(shape==="santa"){
+      c.beginPath();
+      c.moveTo(X(-.54),Y(y));
+      c.quadraticCurveTo(X(-.50),Y(y-.58),X(.05),Y(y-.66));
+      c.quadraticCurveTo(X(.52),Y(y-.72),X(.62),Y(y-.30));
+      c.quadraticCurveTo(X(.40),Y(y-.34),X(.34),Y(y));
+      c.closePath(); c.fillStyle=color; c.fill();
+      roundRect(-.56,y-.09,1.12,.17,.08,"#fff");
+      ellipse(.63,y-.24,.11,.11,"#fff");
+    }else if(shape==="crown"){
+      const yy=top.y-.02, w=.46, h=.42;
+      poly([[-w,yy],[-w,yy-h*.72],[-w*.45,yy-h*.34],[0,yy-h],[w*.45,yy-h*.34],[w,yy-h*.72],[w,yy]],
+        color,"rgba(0,0,0,.25)",.03);
+      [[-w,yy-h*.78],[0,yy-h-.05],[w,yy-h*.78]].forEach(p=>ellipse(p[0],p[1],.055,.055,color));
+      ellipse(-.22,yy-.13,.05,.07,"#e53935"); ellipse(0,yy-.15,.06,.08,"#1e88e5");
+      ellipse(.22,yy-.13,.05,.07,"#43a047");
+    }else if(shape==="tiara"){
+      c.beginPath(); c.arc(0,Y(top.y+.30),X(.50),Math.PI*1.12,Math.PI*1.88);
+      c.strokeStyle=color; c.lineWidth=X(.055); c.stroke();
+      star(0,top.y-.26,.11,color);
+      ellipse(-.34,top.y-.08,.045,.045,accent||"#fff");
+      ellipse(.34,top.y-.08,.045,.045,accent||"#fff");
+    }else if(shape==="beret"){
+      c.save(); c.translate(X(-.06),Y(y-.16)); c.rotate(-.12);
+      c.beginPath(); c.ellipse(0,0,X(.58),X(.24),0,0,Math.PI*2);
+      c.fillStyle=color; c.fill(); c.restore();
+      ellipse(-.06,y-.42,.05,.07,color);
+    }else if(shape==="wig"){
+      for(let i=0;i<11;i++){ const a=Math.PI*(i/10);
+        ellipse(Math.cos(a)*.52,earY-.02-Math.sin(a)*.36,.17,.19,color); }
+      [-1,1].forEach(s=>{ ellipse(s*.54,.10,.15,.24,color);
+        ellipse(s*.54,.34,.13,.18,color); });
+    }else if(shape==="headband"){
+      c.beginPath(); c.arc(0,Y(top.y+.34),X(.56),Math.PI*1.05,Math.PI*1.95);
+      c.strokeStyle=color; c.lineWidth=X(.13); c.stroke();
+      ellipse(.42,top.y-.08,.07,.07,accent||"#fff");
+    }
+  }
+  const genFilter=GEN[faceFilter];
+  if(genFilter){ drawParts(genFilter.parts); c.restore(); return; }
 
   switch(faceFilter){
     // ---------- óculos ----------
